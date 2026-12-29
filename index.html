@@ -1,0 +1,3943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#14181F" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="无料约换记录" />
+  <title>无料约换记录</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2314181F'/%3E%3Cpath d='M18 24h28M38 16l8 8-8 8M46 40H18M26 32l-8 8 8 8' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #F4F5F7;
+      --surface: #FFFFFF;
+      --surface-subtle: #F8F9FB;
+      --ink: #14181F;
+      --ink-2: #4B5563;
+      --ink-3: #8A94A6;
+      --border: #E5E7EB;
+      --border-strong: #D1D5DB;
+      --primary: #1D4ED8;
+      --primary-bg: #EFF6FF;
+      --done: #059669;
+      --done-bg: #ECFDF5;
+      --warn: #D97706;
+      --warn-bg: #FFFBEB;
+      --star: #F59E0B;
+      --star-bg: #FFFDF2;
+      --danger: #E11D48;
+      --danger-bg: #FFF1F2;
+      --muted-bg: #F3F4F6;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.12);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+
+    body.modal-open {
+      overflow: hidden;
+    }
+
+    /* Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px 14px 0;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .app-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .title-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--primary-bg);
+      color: var(--primary);
+    }
+
+    .header-progress {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+
+    /* Tabs */
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-tab {
+      appearance: none;
+      background: none;
+      border: none;
+      padding: 8px 6px 9px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-2);
+      border-bottom: 2.5px solid transparent;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .nav-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Main Container */
+    .main-container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px 12px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 6px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.15s, transform 0.1s;
+    }
+
+    .kpi-card:active {
+      transform: scale(0.98);
+    }
+
+    .kpi-card.warn-highlight {
+      border-color: #FDA4AF;
+      background: var(--danger-bg);
+    }
+
+    .kpi-num {
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--ink);
+    }
+
+    .kpi-num.primary { color: var(--primary); }
+    .kpi-num.done { color: var(--done); }
+    .kpi-num.danger { color: var(--danger); }
+
+    .kpi-label {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-top: 1px;
+    }
+
+    /* Search & Controls */
+    .search-box {
+      position: relative;
+      margin-bottom: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 8px 34px 8px 11px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 14.5px;
+      color: var(--ink);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 7px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: #E5E7EB;
+      color: var(--ink-2);
+      font-size: 14px;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .search-clear.show {
+      display: flex;
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 3px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .chip.star-chip {
+      color: #B45309;
+      border-color: #FCD34D;
+      background: var(--warn-bg);
+    }
+
+    .chip.star-chip.active {
+      background: var(--star);
+      border-color: var(--star);
+      color: #FFFFFF;
+    }
+
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: #E5E7EB;
+      padding: 2px;
+      border-radius: 8px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sort-select {
+      padding: 4px 8px;
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-2);
+      font-family: inherit;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .sort-select:focus {
+      border-color: var(--primary);
+    }
+
+    .text-action-btn {
+      background: none;
+      border: none;
+      padding: 3px 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--primary);
+    }
+
+    /* Compact Trade List */
+    .trade-list-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .trade-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 0 4px;
+      min-height: 52px;
+      border-bottom: 1px solid #EEF0F4;
+      background: var(--surface);
+      transition: background 0.12s;
+    }
+
+    .trade-row:last-child {
+      border-bottom: none;
+    }
+
+    .trade-row.is-starred:not(.is-done):not(.is-cancelled) {
+      background: var(--star-bg);
+      box-shadow: inset 3px 0 0 var(--star);
+    }
+
+    .trade-row.is-done {
+      background: #FAFFFC;
+    }
+
+    .trade-row.is-cancelled {
+      background: var(--surface-subtle);
+      opacity: 0.65;
+    }
+
+    .row-check-btn {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .row-check-circle {
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      border: 1.8px solid #CBD5E1;
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: transparent;
+      transition: all 0.15s;
+    }
+
+    .row-check-btn.is-done .row-check-circle {
+      border-color: var(--done);
+      background: var(--done);
+      color: #FFFFFF;
+    }
+
+    .row-check-btn.is-cancelled .row-check-circle {
+      border-color: #CBD5E1;
+      border-style: dashed;
+      background: var(--muted-bg);
+      color: var(--ink-3);
+      font-size: 11px;
+    }
+
+    .row-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 7px 2px;
+      cursor: pointer;
+    }
+
+    .row-line-1 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .row-title-left {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-cn {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .trade-row.is-done .row-cn {
+      color: var(--ink-2);
+    }
+
+    .trade-row.is-cancelled .row-cn {
+      text-decoration: line-through;
+      color: var(--ink-3);
+    }
+
+    .row-tag {
+      flex: 0 0 auto;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+
+    .row-tag.pending { background: var(--warn-bg); color: var(--warn); }
+    .row-tag.postponed { background: #F3E8FF; color: #7C3AED; }
+    .row-tag.cancelled { background: var(--muted-bg); color: var(--ink-3); }
+
+    .row-time {
+      flex: 0 0 auto;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      background: var(--primary-bg);
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .row-time.empty {
+      color: var(--ink-3);
+      background: var(--muted-bg);
+      font-weight: 500;
+    }
+
+    .row-time.done-time {
+      color: var(--done);
+      background: var(--done-bg);
+    }
+
+    .row-line-2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .row-items {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-loc {
+      flex: 0 0 auto;
+      max-width: 40%;
+      color: var(--ink-3);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .row-star-btn {
+      flex: 0 0 auto;
+      width: 34px;
+      height: 44px;
+      border: none;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      line-height: 1;
+      color: #CBD5E1;
+      transition: transform 0.1s, color 0.15s;
+    }
+
+    .row-star-btn:active {
+      transform: scale(0.88);
+    }
+
+    .row-star-btn.active {
+      color: var(--star);
+    }
+
+    /* Location Group Card (Accordion) */
+    .loc-group {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .loc-group.all-done {
+      border-color: #D1FAE5;
+    }
+
+    .loc-group-head {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: var(--surface-subtle);
+      padding: 9px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .loc-group.collapsed .loc-group-head {
+      border-bottom: none;
+    }
+
+    .loc-group.collapsed .loc-group-body {
+      display: none;
+    }
+
+    .loc-head-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .loc-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .loc-caret {
+      flex: 0 0 auto;
+      font-size: 11px;
+      color: var(--ink-3);
+      transition: transform 0.15s;
+      display: inline-block;
+      width: 12px;
+      text-align: center;
+    }
+
+    .loc-group.collapsed .loc-caret {
+      transform: rotate(-90deg);
+    }
+
+    .loc-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .loc-date-pill {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-2);
+      background: #E5E7EB;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .loc-star-pill {
+      flex: 0 0 auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: #B45309;
+      background: #FEF3C7;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+
+    .loc-count-pill {
+      flex: 0 0 auto;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-bg);
+      color: var(--primary);
+      white-space: nowrap;
+    }
+
+    .loc-count-pill.done {
+      background: var(--done-bg);
+      color: var(--done);
+    }
+
+    .loc-prep-line {
+      font-size: 12px;
+      color: var(--ink-2);
+      padding-left: 18px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .loc-prep-line strong {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--radius-sm);
+      padding: 9px 13px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 40px;
+      transition: background 0.15s, border-color 0.15s, opacity 0.15s, transform 0.08s;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-danger {
+      background: var(--danger-bg);
+      border-color: #FECDD3;
+      color: var(--danger);
+    }
+
+    .btn-danger-solid {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-grow {
+      flex: 1;
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+    }
+
+    /* FAB */
+    .fab {
+      position: fixed;
+      right: max(16px, calc((100vw - 720px) / 2 + 16px));
+      bottom: calc(18px + var(--safe-bottom));
+      z-index: 25;
+      background: var(--ink);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 14.5px;
+      font-weight: 700;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.28);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .fab:active {
+      transform: scale(0.96);
+    }
+
+    /* Section Panels */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title {
+      margin: 0 0 4px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-desc {
+      margin: 0 0 11px;
+      font-size: 12.5px;
+      color: var(--ink-2);
+    }
+
+    /* Inventory */
+    .inv-add-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 11px;
+    }
+
+    .inv-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      background: var(--surface-subtle);
+    }
+
+    .inv-item.over {
+      border-color: #FDA4AF;
+      background: var(--danger-bg);
+    }
+
+    .inv-item.low {
+      border-color: #FCD34D;
+      background: var(--warn-bg);
+    }
+
+    .inv-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .inv-name {
+      font-weight: 700;
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    .inv-controls {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .inv-total-input {
+      width: 66px;
+      padding: 4px 6px;
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      font-size: 14px;
+      text-align: center;
+      background: #FFFFFF;
+    }
+
+    .progress-bar {
+      height: 7px;
+      background: #E5E7EB;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 6px;
+    }
+
+    .prog-done { background: var(--done); height: 100%; }
+    .prog-reserved { background: var(--primary); height: 100%; }
+    .prog-over { background: var(--danger); height: 100%; }
+
+    .inv-stats {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 4px 10px;
+      font-size: 12px;
+      color: var(--ink-2);
+    }
+
+    .inv-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+
+    .inv-badge.ok { background: var(--done-bg); color: var(--done); }
+    .inv-badge.low { background: #FEF3C7; color: #B45309; }
+    .inv-badge.over { background: #FFE4E6; color: var(--danger); }
+
+    /* Stat Table */
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .stat-row.clickable {
+      cursor: pointer;
+    }
+
+    .stat-row.clickable:active {
+      background: #EEF0F4;
+    }
+
+    .stat-row strong {
+      font-weight: 600;
+    }
+
+    .stat-nums {
+      font-size: 12px;
+      color: var(--ink-2);
+      white-space: nowrap;
+    }
+
+    /* Form Controls */
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .req {
+      color: var(--danger);
+      margin-left: 2px;
+    }
+
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 14.5px;
+      font-family: inherit;
+      color: var(--ink);
+      background: #FFFFFF;
+      outline: none;
+    }
+
+    .input:focus, .select:focus, .textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    .textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .star-toggle-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      margin-bottom: 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .star-toggle-box.active {
+      border-color: #FCD34D;
+      background: var(--warn-bg);
+    }
+
+    .star-toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .star-toggle-box.active .star-toggle-left {
+      color: #92400E;
+    }
+
+    .star-toggle-sub {
+      font-size: 11.5px;
+      color: var(--ink-3);
+    }
+
+    .star-toggle-box input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--star);
+      margin: 0;
+    }
+
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 6px;
+    }
+
+    .quick-chips-label {
+      width: 100%;
+      font-size: 11.5px;
+      color: var(--ink-3);
+      margin-bottom: -2px;
+    }
+
+    .quick-chip {
+      border: 1px solid var(--border-strong);
+      background: var(--surface-subtle);
+      color: var(--ink-2);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .quick-chip.active {
+      background: var(--primary-bg);
+      border-color: var(--primary);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Stepper Picker */
+    .picker-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 7px 8px;
+      background: var(--surface-subtle);
+    }
+
+    .picker-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px;
+      border-bottom: 1px dashed var(--border);
+    }
+
+    .picker-row:last-of-type {
+      border-bottom: none;
+    }
+
+    .picker-name {
+      font-size: 13.5px;
+      font-weight: 500;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .picker-rem {
+      font-size: 11px;
+      color: var(--ink-3);
+      margin-left: 4px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .stepper button {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: #FFFFFF;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stepper span {
+      min-width: 22px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .picker-add {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.top-layer {
+      z-index: 70;
+      align-items: center;
+      padding: 20px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 20px;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90vh;
+      background: var(--surface);
+      border-radius: 16px 16px 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .modal-backdrop.top-layer .modal-sheet {
+      max-width: 400px;
+      border-radius: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-sheet {
+        border-radius: 14px;
+      }
+    }
+
+    .modal-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+    }
+
+    .modal-head-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-close {
+      border: none;
+      background: var(--muted-bg);
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 18px;
+      color: var(--ink-2);
+      cursor: pointer;
+    }
+
+    .modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-foot {
+      padding: 11px 16px calc(11px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      background: var(--surface);
+    }
+
+    .modal-backdrop.top-layer .modal-foot {
+      padding-bottom: 12px;
+    }
+
+    .confirm-msg {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-2);
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .confirm-check-box {
+      margin-top: 12px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-bg);
+      border: 1px solid #FECDD3;
+      color: #9F1239;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .confirm-check-box input {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--danger);
+      flex-shrink: 0;
+    }
+
+    /* Export specific */
+    .option-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preview-textarea {
+      width: 100%;
+      min-height: 160px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--ink);
+      margin-top: 10px;
+      resize: vertical;
+    }
+
+    .img-preview-wrap {
+      text-align: center;
+      background: #E5E7EB;
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      max-height: 60vh;
+      overflow-y: auto;
+    }
+
+    .img-preview-wrap img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 6px;
+      box-shadow: var(--shadow-sm);
+      display: block;
+      margin: 0 auto;
+    }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      color: var(--ink-3);
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+
+    .empty-state p {
+      margin: 6px 0 14px;
+      font-size: 13.5px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(78px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(16px);
+      z-index: 90;
+      background: rgba(20, 24, 31, 0.94);
+      color: #FFFFFF;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: calc(100vw - 28px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast-undo {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      color: #93C5FD;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--ink-2);
+    }
+
+    .radio-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 12px 0;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <h1 class="app-title">
+          无料约换记录
+          <span class="title-badge" id="headerCountBadge">0 条</span>
+        </h1>
+        <span class="header-progress" id="headerProgress"></span>
+      </div>
+      <nav class="nav-tabs" role="tablist">
+        <button type="button" class="nav-tab active" data-tab="trades" role="tab">约换列表</button>
+        <button type="button" class="nav-tab" data-tab="stats" role="tab">库存与统计</button>
+        <button type="button" class="nav-tab" data-tab="export" role="tab">导入导出</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-container">
+    <!-- TAB 1: TRADES -->
+    <section id="tab-trades" class="tab-panel active">
+      <div class="kpi-grid" id="kpiGrid"></div>
+
+      <div class="search-box">
+        <input type="search" id="searchInput" class="search-input" placeholder="搜索 CN / 双方无料 / 时段 / 地点 / 来源 / 备注..." />
+        <button type="button" id="searchClear" class="search-clear" aria-label="清空搜索">&times;</button>
+      </div>
+
+      <div class="filter-row" id="statusFilters">
+        <button type="button" class="chip active" data-status="all">全部</button>
+        <button type="button" class="chip" data-status="active">未交换</button>
+        <button type="button" class="chip star-chip" data-status="starred">★ 重点关注</button>
+        <button type="button" class="chip" data-status="confirmed">已约好</button>
+        <button type="button" class="chip" data-status="pending">待确认</button>
+        <button type="button" class="chip" data-status="done">已交换</button>
+        <button type="button" class="chip" data-status="postponed">延期邮寄</button>
+        <button type="button" class="chip" data-status="cancelled">已取消</button>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="segmented" role="group" aria-label="视图切换">
+          <button type="button" id="viewListBtn" class="active">紧凑列表</button>
+          <button type="button" id="viewGroupBtn">按地点分组</button>
+        </div>
+        <div class="toolbar-right">
+          <select id="sortSelect" class="sort-select" aria-label="排序方式">
+            <option value="time">按时间排序</option>
+            <option value="updated">按最近更新</option>
+            <option value="cn">按对方 CN</option>
+            <option value="location">按交换地点</option>
+            <option value="status">按状态排序</option>
+          </select>
+          <button type="button" id="toggleAllGroupsBtn" class="text-action-btn hidden">折叠全部</button>
+          <label class="toggle-label">
+            <input type="checkbox" id="hideDoneCheck" />
+            隐藏已换
+          </label>
+        </div>
+      </div>
+
+      <div id="tradesContainer"></div>
+    </section>
+
+    <!-- TAB 2: STATS & INVENTORY -->
+    <section id="tab-stats" class="tab-panel">
+      <div class="panel">
+        <div class="panel-title">
+          <span>我方无料库存规划</span>
+        </div>
+        <p class="panel-desc">设置各类无料的准备总份数，自动统计已发出、待发出与剩余可约（已取消不扣减）。</p>
+        <div class="inv-add-row">
+          <input type="text" id="newInvName" class="input" placeholder="无料名称（如：明信片 / 徽章）" style="flex:1;" />
+          <input type="number" id="newInvTotal" class="input" placeholder="总数" min="0" inputmode="numeric" style="width:82px;" />
+          <button type="button" class="btn btn-primary" id="addInvBtn">添加</button>
+        </div>
+        <div id="inventoryList"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>日程与地点分布</span>
+        </div>
+        <p class="panel-desc">点击任意地点行可快速筛选该地点的约换记录。</p>
+        <div id="scheduleStats" class="stat-list"></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>信息来源统计</span>
+        </div>
+        <div id="sourceStats" class="stat-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: IMPORT & EXPORT -->
+    <section id="tab-export" class="tab-panel">
+      <div class="panel">
+        <div class="panel-title">
+          <span>CSV 导入与导出（主力备份）</span>
+        </div>
+        <p class="panel-desc">UTF-8 带 BOM 编码，支持直接用 Excel / WPS 编辑后导回（自动兼容 UTF-8 与 GBK 编码）。</p>
+        <div class="btn-row" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-primary btn-grow" id="exportCsvBtn">导出 CSV 文件</button>
+          <button type="button" class="btn" id="downloadTemplateBtn">下载空白模板</button>
+        </div>
+        <div class="divider"></div>
+        <div class="radio-group">
+          <label><input type="radio" name="csvImportMode" value="merge" checked /> 智能合并（按 ID 更新，新记录追加）</label>
+          <label><input type="radio" name="csvImportMode" value="replace" /> 清空当前数据并覆盖</label>
+        </div>
+        <input type="file" id="csvFileInput" accept=".csv,text/csv,text/plain" class="hidden" />
+        <button type="button" class="btn btn-grow" id="importCsvBtn" style="width:100%;">选择 CSV 文件导入</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>附加功能：导出清单长图（PNG）</span>
+        </div>
+        <p class="panel-desc">将清单与库存余量绘制为高清手机长图，保存到相册即可离线翻看。</p>
+        <div class="option-row">
+          <label class="toggle-label"><input type="checkbox" id="imgOnlyPending" /> 仅包含待交换</label>
+          <label class="toggle-label"><input type="checkbox" id="imgIncludeInv" checked /> 包含库存余量</label>
+        </div>
+        <button type="button" class="btn btn-primary" id="genImageBtn" style="width:100%;">生成清单长图并预览</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>附加功能：导出易读纯文本</span>
+        </div>
+        <p class="panel-desc">自动排版为适合粘贴到聊天窗口或备忘录的纯文本清单。</p>
+        <div class="option-row">
+          <label class="toggle-label"><input type="checkbox" id="txtOnlyPending" /> 仅待交换</label>
+          <label class="toggle-label"><input type="checkbox" id="txtGroupLoc" checked /> 按地点分组</label>
+          <label class="toggle-label"><input type="checkbox" id="txtIncludeInv" checked /> 附带库存统计</label>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-grow" id="copyTextBtn">一键复制文本</button>
+          <button type="button" class="btn" id="downloadTxtBtn">下载 TXT</button>
+        </div>
+        <textarea id="textPreview" class="preview-textarea" readonly></textarea>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>数据管理</span>
+        </div>
+        <p class="panel-desc">数据仅保存在当前浏览器本地，不会上传到任何服务器；换设备或清理浏览器缓存前请先导出 CSV 备份。</p>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm" id="loadSampleBtn">填入演示示例</button>
+          <button type="button" class="btn btn-danger btn-sm" id="clearAllBtn">清空全部记录</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button type="button" class="fab" id="fabAddBtn">＋ 新增约换</button>
+
+  <!-- Trade Add/Edit Detail Modal -->
+  <div class="modal-backdrop" id="tradeModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="tradeModalTitle">新增约换记录</h2>
+        <div class="modal-head-right">
+          <button type="button" class="btn btn-sm hidden" id="copySummaryBtn">复制核对</button>
+          <button type="button" class="modal-close" id="closeTradeModal" aria-label="关闭">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <form id="tradeForm">
+          <input type="hidden" id="fId" />
+
+          <div class="row-2">
+            <div class="field">
+              <label for="fCn">对方 CN<span class="req">*</span></label>
+              <input type="text" id="fCn" class="input" placeholder="例如：同好A / 昵称" required />
+            </div>
+            <div class="field">
+              <label for="fStatus">当前状态</label>
+              <select id="fStatus" class="select">
+                <option value="confirmed">已约好</option>
+                <option value="pending">待确认</option>
+                <option value="done">已交换</option>
+                <option value="postponed">延期邮寄</option>
+                <option value="cancelled">已取消</option>
+              </select>
+            </div>
+          </div>
+
+          <label class="star-toggle-box" id="fStarBox">
+            <span class="star-toggle-left">
+              <span>★ 重点关注</span>
+              <span class="star-toggle-sub">优先置顶显示</span>
+            </span>
+            <input type="checkbox" id="fStarred" />
+          </label>
+
+          <div class="field">
+            <label>我方无料（可多选份数，同步计入库存）</label>
+            <div class="picker-box">
+              <div id="myItemsPicker"></div>
+              <div class="picker-add">
+                <input type="text" id="quickAddItemName" class="input" placeholder="临时添加无料名称..." style="padding:6px 9px;font-size:13.5px;" />
+                <button type="button" class="btn btn-sm" id="quickAddItemBtn">加入</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fTheirItems">对方无料</label>
+            <input type="text" id="fTheirItems" class="input" placeholder="例如：透卡×1、贴纸×2" />
+          </div>
+
+          <div class="row-2">
+            <div class="field">
+              <label for="fPlanDate">约定日期</label>
+              <input type="date" id="fPlanDate" class="input" />
+            </div>
+            <div class="field">
+              <label for="fPlanTime">约定时间 / 时段</label>
+              <input type="text" id="fPlanTime" class="input" placeholder="如 14:00 或 下午" />
+            </div>
+          </div>
+          <div class="quick-chips" id="timePresets" style="margin-top:-5px;margin-bottom:10px;">
+            <button type="button" class="quick-chip" data-val="上午">上午</button>
+            <button type="button" class="quick-chip" data-val="中午">中午</button>
+            <button type="button" class="quick-chip" data-val="下午">下午</button>
+            <button type="button" class="quick-chip" data-val="全天可换">全天可换</button>
+          </div>
+
+          <div class="field">
+            <label for="fLocation">交换地点</label>
+            <input type="text" id="fLocation" class="input" autocomplete="off" placeholder="例如：展馆东入口 / 馆内休憩区" />
+            <div class="quick-chips hidden" id="locationPresets" style="margin-top:6px;margin-bottom:0;"></div>
+          </div>
+
+          <div class="field">
+            <label>信息来源</label>
+            <div class="quick-chips" id="sourcePresets">
+              <button type="button" class="quick-chip" data-val="QQ群">QQ群</button>
+              <button type="button" class="quick-chip" data-val="小红书">小红书</button>
+              <button type="button" class="quick-chip" data-val="微博">微博</button>
+              <button type="button" class="quick-chip" data-val="微信">微信</button>
+              <button type="button" class="quick-chip" data-val="闲鱼">闲鱼</button>
+              <button type="button" class="quick-chip" data-val="线下">线下</button>
+              <button type="button" class="quick-chip" data-val="其他">其他</button>
+            </div>
+            <input type="text" id="fSourceDetail" class="input" placeholder="补充来源详情（群号/平台ID/贴文备注）" />
+          </div>
+
+          <div class="field hidden" id="actualTimeField">
+            <label for="fActualTime">实际交换时间</label>
+            <div style="display:flex;gap:6px;">
+              <input type="text" id="fActualTime" class="input" placeholder="YYYY-MM-DD HH:mm" />
+              <button type="button" class="btn btn-sm" id="fillNowBtn" style="white-space:nowrap;">填此刻</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fNotes">备注</label>
+            <textarea id="fNotes" class="textarea" placeholder="认人特征、装扮提示、联系方式等..."></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-danger hidden" id="deleteTradeBtn">删除</button>
+        <button type="button" class="btn" id="cancelTradeBtn" style="margin-left:auto;">取消</button>
+        <button type="button" class="btn btn-primary" id="saveTradeBtn" style="min-width:104px;">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Preview Modal -->
+  <div class="modal-backdrop" id="imageModal" aria-hidden="true">
+    <div class="modal-sheet" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h2>清单长图预览</h2>
+        <button type="button" class="modal-close" id="closeImageModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0 0 10px;font-size:12.5px;color:var(--ink-2);">
+          点击下方按钮下载，或在手机上直接<strong>长按图片</strong>保存到系统相册。
+        </p>
+        <div class="img-preview-wrap">
+          <img id="generatedImg" alt="无料约换清单长图" />
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn" id="closeImageBtn">关闭</button>
+        <button type="button" class="btn btn-primary btn-grow" id="downloadImgBtn">下载 PNG 长图</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Two-Step Confirmation Modal -->
+  <div class="modal-backdrop top-layer" id="confirmModal" aria-hidden="true">
+    <div class="modal-sheet" role="alertdialog" aria-modal="true">
+      <div class="modal-head">
+        <h2 id="confirmTitle">确认操作</h2>
+        <button type="button" class="modal-close" id="closeConfirmModal" aria-label="关闭">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-msg" id="confirmMessage"></p>
+        <label class="confirm-check-box hidden" id="confirmCheckWrap">
+          <input type="checkbox" id="confirmCheckbox" />
+          <span id="confirmCheckLabel">我已确认，了解该操作无法撤销</span>
+        </label>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-grow" id="confirmCancelBtn">取消</button>
+        <button type="button" class="btn btn-danger-solid btn-grow" id="confirmOkBtn">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <span id="toastText"></span>
+    <button type="button" class="toast-undo hidden" id="toastUndoBtn">撤销</button>
+  </div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const STORAGE_KEY = "freebie_swap_tracker_v1";
+    const STATUS_MAP = {
+      confirmed: { label: "已约好",   short: "",       color: "#1D4ED8", bg: "#EFF6FF", order: 0 },
+      pending:   { label: "待确认",   short: "待确认", color: "#D97706", bg: "#FFFBEB", order: 1 },
+      postponed: { label: "延期邮寄", short: "延期",   color: "#7C3AED", bg: "#F3E8FF", order: 2 },
+      done:      { label: "已交换",   short: "",       color: "#059669", bg: "#ECFDF5", order: 3 },
+      cancelled: { label: "已取消",   short: "取消",   color: "#6B7280", bg: "#F3F4F6", order: 4 }
+    };
+    const LABEL_TO_STATUS = {
+      "待确认": "pending",
+      "已约好": "confirmed",
+      "已交换": "done",
+      "延期邮寄": "postponed",
+      "已取消": "cancelled",
+      "pending": "pending",
+      "confirmed": "confirmed",
+      "done": "done",
+      "postponed": "postponed",
+      "cancelled": "cancelled"
+    };
+    const SOURCE_PRESETS = ["QQ群", "小红书", "微博", "微信", "闲鱼", "线下", "其他"];
+
+    let state = {
+      version: 1,
+      inventory: [],
+      trades: [],
+      prefs: {
+        hideDone: false,
+        groupByLoc: false,
+        sortBy: "time"
+      }
+    };
+
+    let ui = {
+      activeTab: "trades",
+      statusFilter: "all",
+      searchQuery: "",
+      storageAvailable: false,
+      modalMyItems: {},
+      modalSourcePlatform: "",
+      lastGeneratedDataUrl: "",
+      collapsedGroups: {},
+      toastTimer: null,
+      undoCallback: null,
+      confirmCallback: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    // ==================== Utilities ====================
+    function uid(prefix) {
+      return prefix + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 6);
+    }
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function formatNow(dateObj) {
+      const d = dateObj || new Date();
+      return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) +
+        " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    }
+
+    function formatFileStamp() {
+      const d = new Date();
+      return d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) +
+        "_" + pad2(d.getHours()) + pad2(d.getMinutes());
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function formatMyItems(items, sep) {
+      if (!Array.isArray(items) || !items.length) return "";
+      return items.map((it) => it.name + "×" + it.qty).join(sep || "; ");
+    }
+
+    function parseMyItems(str) {
+      if (!str || !str.trim()) return [];
+      const parts = str.split(/[;；、\n]+/).map((s) => s.trim()).filter(Boolean);
+      const merged = new Map();
+      for (const p of parts) {
+        const m = p.match(/^(.+?)\s*[×xX*＊]\s*(\d+)$/);
+        let name, qty;
+        if (m) {
+          name = m[1].trim();
+          qty = Math.max(1, parseInt(m[2], 10) || 1);
+        } else {
+          name = p;
+          qty = 1;
+        }
+        if (!name) continue;
+        merged.set(name, (merged.get(name) || 0) + qty);
+      }
+      return Array.from(merged.entries()).map(([name, qty]) => ({ name, qty }));
+    }
+
+    function formatSource(t) {
+      const p = (t.sourcePlatform || "").trim();
+      const d = (t.sourceDetail || "").trim();
+      if (p && d) return p + " - " + d;
+      return p || d || "";
+    }
+
+    function parseSource(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return { sourcePlatform: "", sourceDetail: "" };
+      for (const preset of SOURCE_PRESETS) {
+        if (s === preset) return { sourcePlatform: preset, sourceDetail: "" };
+        const re = new RegExp("^" + preset + "\\s*[-—:：/]+\\s*(.*)$");
+        const m = s.match(re);
+        if (m) return { sourcePlatform: preset, sourceDetail: m[1].trim() };
+      }
+      return { sourcePlatform: "其他", sourceDetail: s };
+    }
+
+    function normalizeDateStr(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const m = s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})$/);
+      if (m) return m[1] + "-" + pad2(m[2]) + "-" + pad2(m[3]);
+      return s;
+    }
+
+    function normalizeDateTimeStr(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return "";
+      const m = s.match(/^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})(?:\s+(\d{1,2}):(\d{1,2}))?/);
+      if (m) {
+        const base = m[1] + "-" + pad2(m[2]) + "-" + pad2(m[3]);
+        return m[4] !== undefined ? base + " " + pad2(m[4]) + ":" + pad2(m[5]) : base;
+      }
+      return s;
+    }
+
+    function parseStarFlag(raw) {
+      const s = String(raw || "").trim().toLowerCase();
+      return s === "是" || s === "1" || s === "true" || s === "yes" || s === "★" || s === "重点" || s === "重点关注";
+    }
+
+    // Smart time-of-day sort key (minutes from 00:00) so "9:30" < "10:20" < "上午" < "中午" < "14:00" < "下午" < "全天可换" < empty
+    function planTimeSortKey(raw) {
+      const s = String(raw || "").trim();
+      if (!s) return 9999;
+      const hm = s.match(/(\d{1,2})\s*[:：点时]\s*(\d{1,2})?/);
+      if (hm) {
+        let h = parseInt(hm[1], 10);
+        const m = hm[2] ? parseInt(hm[2], 10) : 0;
+        if ((s.includes("下午") || s.includes("晚")) && h >= 1 && h <= 11) h += 12;
+        if (h >= 0 && h <= 24) return h * 60 + Math.min(59, Math.max(0, m));
+      }
+      if (s.includes("早") || s.includes("上午")) return 570;   // ~09:30
+      if (s.includes("中午")) return 720;                        // 12:00
+      if (s.includes("下午")) return 870;                        // ~14:30
+      if (s.includes("傍晚") || s.includes("晚")) return 1080;   // 18:00
+      if (s.includes("全天")) return 1439;                       // end of day
+      return 2000;
+    }
+
+    function compareByTime(a, b) {
+      const ad = a.planDate || "9999-99-99";
+      const bd = b.planDate || "9999-99-99";
+      if (ad !== bd) return ad.localeCompare(bd);
+      const at = planTimeSortKey(a.planTime);
+      const bt = planTimeSortKey(b.planTime);
+      if (at !== bt) return at - bt;
+      return String(a.planTime || "").localeCompare(String(b.planTime || ""), "zh-CN");
+    }
+
+    function sortTradePair(a, b, mode) {
+      // 1. Completion tier: active -> done -> cancelled
+      const aTier = a.status === "done" ? 1 : (a.status === "cancelled" ? 2 : 0);
+      const bTier = b.status === "done" ? 1 : (b.status === "cancelled" ? 2 : 0);
+      if (aTier !== bTier) return aTier - bTier;
+
+      // 2. Starred (重点关注) always prioritized at top within same tier
+      const aStar = a.starred ? 0 : 1;
+      const bStar = b.starred ? 0 : 1;
+      if (aStar !== bStar) return aStar - bStar;
+
+      // 3. User-selected sort mode
+      if (mode === "updated") {
+        const diff = (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0);
+        if (diff !== 0) return diff;
+        return compareByTime(a, b);
+      }
+      if (mode === "cn") {
+        const diff = String(a.cn || "").localeCompare(String(b.cn || ""), "zh-CN");
+        if (diff !== 0) return diff;
+        return compareByTime(a, b);
+      }
+      if (mode === "location") {
+        const al = (a.location || "").trim();
+        const bl = (b.location || "").trim();
+        if (!al !== !bl) return al ? -1 : 1;
+        const diff = al.localeCompare(bl, "zh-CN");
+        if (diff !== 0) return diff;
+        return compareByTime(a, b);
+      }
+      if (mode === "status") {
+        const ao = (STATUS_MAP[a.status] || STATUS_MAP.confirmed).order;
+        const bo = (STATUS_MAP[b.status] || STATUS_MAP.confirmed).order;
+        if (ao !== bo) return ao - bo;
+        return compareByTime(a, b);
+      }
+
+      // Default: "time"
+      const tDiff = compareByTime(a, b);
+      if (tDiff !== 0) return tDiff;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    }
+
+    function syncBodyScrollLock() {
+      const anyOpen = document.querySelector(".modal-backdrop.open");
+      document.body.classList.toggle("modal-open", Boolean(anyOpen));
+    }
+
+    function openBackdrop(el) {
+      el.classList.add("open");
+      el.setAttribute("aria-hidden", "false");
+      syncBodyScrollLock();
+    }
+
+    function closeBackdrop(el) {
+      el.classList.remove("open");
+      el.setAttribute("aria-hidden", "true");
+      syncBodyScrollLock();
+    }
+
+    function showToast(msg, undoFn) {
+      clearTimeout(ui.toastTimer);
+      $("toastText").textContent = msg;
+      ui.undoCallback = typeof undoFn === "function" ? undoFn : null;
+      $("toastUndoBtn").classList.toggle("hidden", !ui.undoCallback);
+      $("toast").classList.add("show");
+      ui.toastTimer = setTimeout(() => {
+        $("toast").classList.remove("show");
+        ui.undoCallback = null;
+      }, undoFn ? 5000 : 2400);
+    }
+
+    // ==================== Custom Two-Step Confirm Modal ====================
+    function showConfirmDialog(opts) {
+      $("confirmTitle").textContent = opts.title || "确认操作";
+      $("confirmMessage").textContent = opts.message || "";
+      const okBtn = $("confirmOkBtn");
+      okBtn.textContent = opts.confirmText || "确认";
+      okBtn.className = "btn btn-grow " + (opts.danger === false ? "btn-primary" : "btn-danger-solid");
+
+      const needCheck = Boolean(opts.requireCheck);
+      const wrap = $("confirmCheckWrap");
+      const box = $("confirmCheckbox");
+      box.checked = false;
+      wrap.classList.toggle("hidden", !needCheck);
+      if (needCheck) {
+        $("confirmCheckLabel").textContent = opts.checkLabel || "我已确认，了解该操作无法撤销";
+        okBtn.disabled = true;
+      } else {
+        okBtn.disabled = false;
+      }
+
+      ui.confirmCallback = typeof opts.onConfirm === "function" ? opts.onConfirm : null;
+      openBackdrop($("confirmModal"));
+    }
+
+    function closeConfirmDialog() {
+      ui.confirmCallback = null;
+      closeBackdrop($("confirmModal"));
+    }
+
+    // ==================== Storage ====================
+    function checkAndLoadStorage() {
+      let ok = false;
+      try {
+        const probeKey = "__swap_probe__";
+        localStorage.setItem(probeKey, "1");
+        localStorage.removeItem(probeKey);
+        ok = true;
+      } catch (e) {
+        ok = false;
+      }
+      ui.storageAvailable = ok;
+
+      if (ok) {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              state.inventory = Array.isArray(parsed.inventory) ? parsed.inventory : [];
+              state.trades = Array.isArray(parsed.trades)
+                ? parsed.trades.map((t) => Object.assign({ starred: false }, t))
+                : [];
+              state.prefs = Object.assign({ hideDone: false, groupByLoc: false, sortBy: "time" }, parsed.prefs || {});
+            }
+          }
+        } catch (e) {
+          console.error("Failed to parse saved state:", e);
+        }
+      }
+
+      const isSecureOrigin = (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1");
+      if (isSecureOrigin && navigator.storage && typeof navigator.storage.persist === "function") {
+        navigator.storage.persist().catch(() => {});
+      }
+    }
+
+    function saveState() {
+      if (!ui.storageAvailable) {
+        showToast("当前浏览器无法写入本地缓存，请及时导出 CSV 备份");
+        return;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("本地存储写入失败，请及时导出 CSV 备份");
+      }
+    }
+
+    // ==================== Calculations ====================
+    function getHistoricalLocations() {
+      const freq = new Map();
+      for (const t of state.trades) {
+        const loc = (t.location || "").trim();
+        if (!loc) continue;
+        if (!freq.has(loc)) freq.set(loc, { count: 0, latest: 0 });
+        const cell = freq.get(loc);
+        cell.count += 1;
+        cell.latest = Math.max(cell.latest, t.updatedAt || t.createdAt || 0);
+      }
+      return Array.from(freq.entries())
+        .sort((a, b) => (b[1].count - a[1].count) || (b[1].latest - a[1].latest))
+        .map(([loc]) => loc);
+    }
+
+    function computeInventoryStats() {
+      const map = new Map();
+      for (const inv of state.inventory) {
+        map.set(inv.name, {
+          id: inv.id,
+          name: inv.name,
+          total: Math.max(0, Number(inv.total) || 0),
+          doneQty: 0,
+          reservedQty: 0,
+          configured: true
+        });
+      }
+      for (const t of state.trades) {
+        if (t.status === "cancelled") continue;
+        for (const it of (t.myItems || [])) {
+          if (!map.has(it.name)) {
+            map.set(it.name, {
+              id: null,
+              name: it.name,
+              total: 0,
+              doneQty: 0,
+              reservedQty: 0,
+              configured: false
+            });
+          }
+          const entry = map.get(it.name);
+          const q = Number(it.qty) || 0;
+          if (t.status === "done") entry.doneQty += q;
+          else entry.reservedQty += q;
+        }
+      }
+      return Array.from(map.values()).map((row) => {
+        const used = row.doneQty + row.reservedQty;
+        const remaining = row.total > 0 ? row.total - used : null;
+        let level = "ok";
+        if (row.total > 0) {
+          if (remaining < 0) level = "over";
+          else if (remaining === 0 || remaining <= Math.ceil(row.total * 0.2)) level = "low";
+        }
+        return Object.assign(row, { used, remaining, level });
+      });
+    }
+
+    function getFilteredTrades() {
+      const q = ui.searchQuery.trim().toLowerCase();
+      const arr = state.trades.filter((t) => {
+        if (state.prefs.hideDone && t.status === "done") return false;
+        if (ui.statusFilter === "active") {
+          if (t.status === "done" || t.status === "cancelled") return false;
+        } else if (ui.statusFilter === "starred") {
+          if (!t.starred) return false;
+        } else if (ui.statusFilter !== "all") {
+          if (t.status !== ui.statusFilter) return false;
+        }
+        if (q) {
+          const hay = [
+            t.cn,
+            formatMyItems(t.myItems),
+            t.theirItems,
+            t.planDate,
+            t.planTime,
+            t.location,
+            formatSource(t),
+            t.notes
+          ].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const mode = state.prefs.groupByLoc ? "time" : (state.prefs.sortBy || "time");
+      arr.sort((a, b) => sortTradePair(a, b, mode));
+      return arr;
+    }
+
+    function buildLocationGroups(list) {
+      const groupsMap = new Map();
+      for (const t of list) {
+        const dateStr = (t.planDate || "").trim();
+        const locStr = (t.location || "").trim() || "待定地点";
+        const key = (dateStr || "待定日期") + "||" + locStr;
+        if (!groupsMap.has(key)) {
+          groupsMap.set(key, { key, dateStr, locStr, items: [] });
+        }
+        groupsMap.get(key).items.push(t);
+      }
+
+      const groups = Array.from(groupsMap.values()).map((g) => {
+        g.items.sort((a, b) => sortTradePair(a, b, "time"));
+        const pendingItems = g.items.filter((x) => x.status !== "done" && x.status !== "cancelled");
+        const starredPending = pendingItems.filter((x) => x.starred).length;
+        const prepMap = new Map();
+        for (const t of pendingItems) {
+          for (const it of (t.myItems || [])) {
+            prepMap.set(it.name, (prepMap.get(it.name) || 0) + (Number(it.qty) || 0));
+          }
+        }
+        const prepList = Array.from(prepMap.entries()).map(([name, qty]) => name + "×" + qty);
+        return Object.assign(g, {
+          pendingCount: pendingItems.length,
+          starredPending,
+          allDone: pendingItems.length === 0,
+          prepText: prepList.join(" · ")
+        });
+      });
+
+      // Active groups first -> Date asc -> Starred pending groups first -> Pending count desc
+      groups.sort((a, b) => {
+        if (a.allDone !== b.allDone) return a.allDone ? 1 : -1;
+        const ad = a.dateStr || "9999-99-99";
+        const bd = b.dateStr || "9999-99-99";
+        if (ad !== bd) return ad.localeCompare(bd);
+        if ((a.starredPending > 0) !== (b.starredPending > 0)) return a.starredPending > 0 ? -1 : 1;
+        if (a.pendingCount !== b.pendingCount) return b.pendingCount - a.pendingCount;
+        return a.locStr.localeCompare(b.locStr, "zh-CN");
+      });
+
+      return groups;
+    }
+
+    // ==================== Rendering ====================
+    function renderAll() {
+      const total = state.trades.length;
+      const done = state.trades.filter((t) => t.status === "done").length;
+      const valid = state.trades.filter((t) => t.status !== "cancelled").length;
+
+      $("headerCountBadge").textContent = total + " 条";
+      $("headerProgress").textContent = valid > 0 ? ("已换 " + done + " / " + valid) : "";
+      $("hideDoneCheck").checked = Boolean(state.prefs.hideDone);
+      $("viewListBtn").classList.toggle("active", !state.prefs.groupByLoc);
+      $("viewGroupBtn").classList.toggle("active", Boolean(state.prefs.groupByLoc));
+      $("sortSelect").value = state.prefs.sortBy || "time";
+
+      renderKpi();
+      renderTrades();
+      renderStatsTab();
+      renderTextPreview();
+    }
+
+    function renderKpi() {
+      const total = state.trades.length;
+      const doneCount = state.trades.filter((t) => t.status === "done").length;
+      const activeCount = state.trades.filter((t) => t.status !== "done" && t.status !== "cancelled").length;
+      const invStats = computeInventoryStats();
+      const warnCount = invStats.filter((x) => x.level === "over" || x.level === "low").length;
+      const overCount = invStats.filter((x) => x.level === "over").length;
+
+      $("kpiGrid").innerHTML =
+        '<div class="kpi-card" data-jump-filter="all"><div class="kpi-num">' + total + '</div><div class="kpi-label">总约换</div></div>' +
+        '<div class="kpi-card" data-jump-filter="active"><div class="kpi-num primary">' + activeCount + '</div><div class="kpi-label">待交换</div></div>' +
+        '<div class="kpi-card" data-jump-filter="done"><div class="kpi-num done">' + doneCount + '</div><div class="kpi-label">已交换</div></div>' +
+        '<div class="kpi-card' + (overCount > 0 ? ' warn-highlight' : '') + '" data-jump-tab="stats">' +
+          '<div class="kpi-num ' + (overCount > 0 ? 'danger' : (warnCount > 0 ? '' : 'done')) + '">' + warnCount + '</div>' +
+          '<div class="kpi-label">' + (overCount > 0 ? '库存超约' : '库存预警') + '</div>' +
+        '</div>';
+    }
+
+    function renderCompactRowHtml(t, inGroup) {
+      const st = STATUS_MAP[t.status] || STATUS_MAP.confirmed;
+      const isDone = t.status === "done";
+      const isCancelled = t.status === "cancelled";
+
+      const checkCls = "row-check-btn" + (isDone ? " is-done" : (isCancelled ? " is-cancelled" : ""));
+      const checkGlyph = isDone ? "✓" : (isCancelled ? "×" : "");
+
+      // Time slot display (always visible on line 1)
+      let timeText = "";
+      let timeCls = "row-time";
+      if (isDone) {
+        if (t.actualTime) {
+          timeText = "✓ " + (t.actualTime.length >= 16 ? t.actualTime.slice(5) : t.actualTime);
+        } else {
+          const fallbackDt = [t.planDate ? t.planDate.slice(5) : "", (t.planTime || "").trim()].filter(Boolean).join(" ");
+          timeText = fallbackDt ? ("✓ " + fallbackDt) : "✓ 已交换";
+        }
+        timeCls += " done-time";
+      } else if (inGroup) {
+        timeText = (t.planTime || "").trim();
+        if (!timeText) {
+          timeText = "时段待定";
+          timeCls += " empty";
+        }
+      } else {
+        const shortDate = t.planDate ? t.planDate.slice(5) : "";
+        const slot = (t.planTime || "").trim();
+        timeText = [shortDate, slot].filter(Boolean).join(" ");
+        if (!timeText) {
+          timeText = "时间待定";
+          timeCls += " empty";
+        }
+      }
+
+      // Line 2: freebies + location
+      const myBrief = formatMyItems(t.myItems, " ");
+      const theirBrief = (t.theirItems || "").trim();
+      let itemsText = "";
+      if (myBrief && theirBrief) itemsText = myBrief + " ⇄ " + theirBrief;
+      else if (myBrief) itemsText = "出:" + myBrief;
+      else if (theirBrief) itemsText = "收:" + theirBrief;
+      else itemsText = "未填无料";
+
+      const locText = (!inGroup && (t.location || "").trim()) ? ("📍" + t.location.trim()) : "";
+
+      const rowCls = "trade-row" +
+        (t.starred ? " is-starred" : "") +
+        (isDone ? " is-done" : (isCancelled ? " is-cancelled" : ""));
+      const tagHtml = st.short ? ('<span class="row-tag ' + t.status + '">' + st.short + '</span>') : "";
+
+      return (
+        '<div class="' + rowCls + '" data-id="' + escapeHtml(t.id) + '">' +
+          '<button type="button" class="' + checkCls + '" data-action="toggle-done" data-id="' + escapeHtml(t.id) + '" aria-label="' + (isDone ? '取消已换' : '标记已换') + '">' +
+            '<span class="row-check-circle">' + checkGlyph + '</span>' +
+          '</button>' +
+          '<div class="row-main" data-action="edit" data-id="' + escapeHtml(t.id) + '">' +
+            '<div class="row-line-1">' +
+              '<div class="row-title-left">' +
+                '<span class="row-cn">' + escapeHtml(t.cn) + '</span>' +
+                tagHtml +
+              '</div>' +
+              '<span class="' + timeCls + '">' + escapeHtml(timeText) + '</span>' +
+            '</div>' +
+            '<div class="row-line-2">' +
+              '<span class="row-items">' + escapeHtml(itemsText) + '</span>' +
+              (locText ? '<span class="row-loc">' + escapeHtml(locText) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="row-star-btn' + (t.starred ? ' active' : '') + '" data-action="toggle-star" data-id="' + escapeHtml(t.id) + '" aria-label="' + (t.starred ? '取消重点关注' : '设为重点关注') + '" title="' + (t.starred ? '取消重点关注' : '重点关注（优先排前面）') + '">' +
+            (t.starred ? '★' : '☆') +
+          '</button>' +
+        '</div>'
+      );
+    }
+
+    function renderTrades() {
+      const container = $("tradesContainer");
+      const toggleBtn = $("toggleAllGroupsBtn");
+      const sortSel = $("sortSelect");
+      const list = getFilteredTrades();
+
+      sortSel.classList.toggle("hidden", Boolean(state.prefs.groupByLoc));
+
+      if (!list.length) {
+        toggleBtn.classList.add("hidden");
+        const isCompletelyEmpty = state.trades.length === 0;
+        container.innerHTML =
+          '<div class="empty-state">' +
+            '<div style="font-size:26px;margin-bottom:4px;">📋</div>' +
+            '<p>' + (isCompletelyEmpty ? '还没有无料约换记录，点右下角「＋ 新增约换」开始记录' : '当前筛选或搜索条件下没有匹配的记录') + '</p>' +
+            (isCompletelyEmpty ? '<button type="button" class="btn btn-sm" id="emptySampleBtn">先填入演示数据看看</button>' : '') +
+          '</div>';
+        const sampleBtn = $("emptySampleBtn");
+        if (sampleBtn) sampleBtn.addEventListener("click", requestLoadSampleData);
+        return;
+      }
+
+      if (!state.prefs.groupByLoc) {
+        toggleBtn.classList.add("hidden");
+        container.innerHTML = '<div class="trade-list-box">' + list.map((t) => renderCompactRowHtml(t, false)).join("") + '</div>';
+        return;
+      }
+
+      const groups = buildLocationGroups(list);
+      toggleBtn.classList.remove("hidden");
+
+      let collapsedCnt = 0;
+      groups.forEach((g) => {
+        const isCol = ui.collapsedGroups.hasOwnProperty(g.key) ? ui.collapsedGroups[g.key] : g.allDone;
+        if (isCol) collapsedCnt++;
+      });
+      toggleBtn.textContent = collapsedCnt === groups.length ? "展开全部" : "折叠全部";
+
+      container.innerHTML = groups.map((g) => {
+        const isCol = ui.collapsedGroups.hasOwnProperty(g.key) ? ui.collapsedGroups[g.key] : g.allDone;
+        const grpCls = "loc-group" + (g.allDone ? " all-done" : "") + (isCol ? " collapsed" : "");
+        const countLabel = g.allDone ? ("已换完 (" + g.items.length + ")") : ("待换 " + g.pendingCount + " / " + g.items.length);
+        const datePill = g.dateStr ? ('<span class="loc-date-pill">' + escapeHtml(g.dateStr.slice(5)) + '</span>') : "";
+        const starPill = g.starredPending > 0 ? ('<span class="loc-star-pill">★' + g.starredPending + '</span>') : "";
+        const prepHtml = (!g.allDone && g.prepText)
+          ? ('<div class="loc-prep-line">本点待出：<strong>' + escapeHtml(g.prepText) + '</strong></div>')
+          : "";
+
+        return (
+          '<section class="' + grpCls + '" data-group-key="' + escapeHtml(g.key) + '">' +
+            '<button type="button" class="loc-group-head" data-action="toggle-group" data-group-key="' + escapeHtml(g.key) + '">' +
+              '<div class="loc-head-top">' +
+                '<div class="loc-title-wrap">' +
+                  '<span class="loc-caret">▾</span>' +
+                  '<span class="loc-name">' + escapeHtml(g.locStr) + '</span>' +
+                  datePill +
+                  starPill +
+                '</div>' +
+                '<span class="loc-count-pill' + (g.allDone ? ' done' : '') + '">' + countLabel + '</span>' +
+              '</div>' +
+              prepHtml +
+            '</button>' +
+            '<div class="loc-group-body">' +
+              g.items.map((t) => renderCompactRowHtml(t, true)).join("") +
+            '</div>' +
+          '</section>'
+        );
+      }).join("");
+    }
+
+    function renderStatsTab() {
+      const invStats = computeInventoryStats();
+      const invWrap = $("inventoryList");
+      if (!invStats.length) {
+        invWrap.innerHTML = '<div style="text-align:center;color:var(--ink-3);font-size:13px;padding:16px 0;">暂未设置我方无料库存，请在上方添加名称与准备总份数。</div>';
+      } else {
+        invWrap.innerHTML = invStats.map((row) => {
+          const total = row.total;
+          const donePct = total > 0 ? Math.min(100, (row.doneQty / total) * 100) : 0;
+          const resPct = total > 0 ? Math.min(100 - donePct, (row.reservedQty / total) * 100) : 0;
+          let badgeHtml = "";
+          if (total <= 0) {
+            badgeHtml = '<span class="inv-badge" style="background:var(--muted-bg);color:var(--ink-2);">未设上限</span>';
+          } else if (row.remaining < 0) {
+            badgeHtml = '<span class="inv-badge over">已超约 ' + Math.abs(row.remaining) + ' 份</span>';
+          } else if (row.remaining === 0) {
+            badgeHtml = '<span class="inv-badge low">已约满</span>';
+          } else if (row.level === "low") {
+            badgeHtml = '<span class="inv-badge low">余量紧张</span>';
+          } else {
+            badgeHtml = '<span class="inv-badge ok">可约 ' + row.remaining + ' 份</span>';
+          }
+
+          return (
+            '<div class="inv-item ' + (row.level === "over" ? "over" : (row.level === "low" ? "low" : "")) + '">' +
+              '<div class="inv-top">' +
+                '<div><span class="inv-name">' + escapeHtml(row.name) + '</span> ' + badgeHtml + '</div>' +
+                '<div class="inv-controls">' +
+                  '<span style="font-size:12px;color:var(--ink-2);">总数</span>' +
+                  '<input type="number" min="0" inputmode="numeric" class="inv-total-input" data-inv-name="' + escapeHtml(row.name) + '" value="' + total + '" />' +
+                  (row.configured ? '<button type="button" class="btn btn-sm btn-danger" data-del-inv="' + escapeHtml(row.id) + '" style="padding:3px 7px;min-height:28px;">删</button>' : '') +
+                '</div>' +
+              '</div>' +
+              (total > 0
+                ? '<div class="progress-bar">' +
+                    (row.remaining < 0
+                      ? '<div class="prog-over" style="width:100%"></div>'
+                      : '<div class="prog-done" style="width:' + donePct.toFixed(1) + '%"></div><div class="prog-reserved" style="width:' + resPct.toFixed(1) + '%"></div>') +
+                  '</div>'
+                : '') +
+              '<div class="inv-stats">' +
+                '<span>已发出：<strong>' + row.doneQty + '</strong></span>' +
+                '<span>待发出：<strong>' + row.reservedQty + '</strong></span>' +
+                '<span>合计占用：<strong>' + row.used + '</strong>' + (total > 0 ? ' / ' + total : '') + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      const locMap = new Map();
+      for (const t of state.trades) {
+        if (t.status === "cancelled") continue;
+        const loc = (t.location || "").trim() || "待定地点";
+        const key = (t.planDate || "待定日期") + " · " + loc;
+        if (!locMap.has(key)) locMap.set(key, { pending: 0, done: 0, loc });
+        const cell = locMap.get(key);
+        if (t.status === "done") cell.done++;
+        else cell.pending++;
+      }
+      const schEl = $("scheduleStats");
+      if (!locMap.size) {
+        schEl.innerHTML = '<div style="font-size:13px;color:var(--ink-3);">暂无有效日程数据</div>';
+      } else {
+        const sorted = Array.from(locMap.entries()).sort((a, b) => {
+          const au = a[0].startsWith("待定日期") ? 1 : 0;
+          const bu = b[0].startsWith("待定日期") ? 1 : 0;
+          if (au !== bu) return au - bu;
+          return a[0].localeCompare(b[0], "zh-CN");
+        });
+        schEl.innerHTML = sorted.map(([k, v]) =>
+          '<div class="stat-row clickable" data-filter-loc="' + escapeHtml(v.loc === "待定地点" ? "" : v.loc) + '"><strong>' + escapeHtml(k) + '</strong><span class="stat-nums">待换 ' + v.pending + ' · 已换 ' + v.done + ' ›</span></div>'
+        ).join("");
+      }
+
+      const srcMap = new Map();
+      for (const t of state.trades) {
+        const p = (t.sourcePlatform || "").trim() || "未填写来源";
+        srcMap.set(p, (srcMap.get(p) || 0) + 1);
+      }
+      const srcEl = $("sourceStats");
+      if (!srcMap.size) {
+        srcEl.innerHTML = '<div style="font-size:13px;color:var(--ink-3);">暂无来源数据</div>';
+      } else {
+        const sorted = Array.from(srcMap.entries()).sort((a, b) => b[1] - a[1]);
+        srcEl.innerHTML = sorted.map(([k, cnt]) =>
+          '<div class="stat-row"><strong>' + escapeHtml(k) + '</strong><span class="stat-nums">' + cnt + ' 条</span></div>'
+        ).join("");
+      }
+    }
+
+    // ==================== Location Quick Chips (Mobile-Reliable Fix) ====================
+    function renderLocationPresets() {
+      const wrap = $("locationPresets");
+      const locs = getHistoricalLocations().slice(0, 12);
+      if (!locs.length) {
+        wrap.innerHTML = "";
+        wrap.classList.add("hidden");
+        return;
+      }
+      const cur = $("fLocation").value.trim();
+      wrap.classList.remove("hidden");
+      wrap.innerHTML =
+        '<span class="quick-chips-label">历史地点（点击快填）：</span>' +
+        locs.map((loc) =>
+          '<button type="button" class="quick-chip' + (loc === cur ? ' active' : '') + '" data-loc="' + escapeHtml(loc) + '">' + escapeHtml(loc) + '</button>'
+        ).join("");
+    }
+
+    function syncLocationPresetHighlight() {
+      const cur = $("fLocation").value.trim();
+      document.querySelectorAll("#locationPresets .quick-chip").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.loc === cur);
+      });
+    }
+
+    function syncStarToggleBox() {
+      $("fStarBox").classList.toggle("active", $("fStarred").checked);
+    }
+
+    // ==================== Trade Modal ====================
+    function openTradeModal(tradeId) {
+      const isEdit = Boolean(tradeId);
+      const t = isEdit ? state.trades.find((x) => x.id === tradeId) : null;
+
+      $("tradeModalTitle").textContent = isEdit ? "约换详情与编辑" : "新增约换记录";
+      $("deleteTradeBtn").classList.toggle("hidden", !isEdit);
+      $("copySummaryBtn").classList.toggle("hidden", !isEdit);
+
+      $("fId").value = t ? t.id : "";
+      $("fCn").value = t ? t.cn : "";
+      $("fStatus").value = t ? t.status : "confirmed";
+      $("fStarred").checked = Boolean(t && t.starred);
+      syncStarToggleBox();
+      $("fTheirItems").value = t ? (t.theirItems || "") : "";
+      $("fPlanDate").value = t ? (t.planDate || "") : "";
+      $("fPlanTime").value = t ? (t.planTime || "") : "";
+      $("fLocation").value = t ? (t.location || "") : "";
+      $("fSourceDetail").value = t ? (t.sourceDetail || "") : "";
+      $("fActualTime").value = t ? (t.actualTime || "") : "";
+      $("fNotes").value = t ? (t.notes || "") : "";
+
+      ui.modalSourcePlatform = t ? (t.sourcePlatform || "") : "";
+      syncSourcePresetChips();
+      renderLocationPresets();
+
+      ui.modalMyItems = {};
+      if (t && Array.isArray(t.myItems)) {
+        for (const it of t.myItems) {
+          ui.modalMyItems[it.name] = Number(it.qty) || 0;
+        }
+      }
+      renderMyItemsPicker();
+      toggleActualTimeVisibility();
+
+      openBackdrop($("tradeModal"));
+    }
+
+    function closeTradeModal() {
+      closeBackdrop($("tradeModal"));
+    }
+
+    function toggleActualTimeVisibility() {
+      const isDone = $("fStatus").value === "done";
+      $("actualTimeField").classList.toggle("hidden", !isDone);
+      if (isDone && !$("fActualTime").value.trim()) {
+        $("fActualTime").value = formatNow();
+      }
+    }
+
+    function syncSourcePresetChips() {
+      document.querySelectorAll("#sourcePresets .quick-chip").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.val === ui.modalSourcePlatform);
+      });
+    }
+
+    function renderMyItemsPicker() {
+      const invStats = computeInventoryStats();
+      const names = new Set(invStats.map((x) => x.name));
+      Object.keys(ui.modalMyItems).forEach((n) => names.add(n));
+      const statByName = new Map(invStats.map((x) => [x.name, x]));
+
+      const container = $("myItemsPicker");
+      if (!names.size) {
+        container.innerHTML = '<div style="font-size:12.5px;color:var(--ink-3);padding:4px 2px;">暂无无料选项，请在下方输入名称点「加入」</div>';
+        return;
+      }
+
+      container.innerHTML = Array.from(names).map((name) => {
+        const qty = ui.modalMyItems[name] || 0;
+        const st = statByName.get(name);
+        const remText = (st && st.total > 0) ? ("余 " + st.remaining) : "";
+        return (
+          '<div class="picker-row">' +
+            '<div class="picker-name">' + escapeHtml(name) + (remText ? '<span class="picker-rem">(' + remText + ')</span>' : '') + '</div>' +
+            '<div class="stepper">' +
+              '<button type="button" data-step="-1" data-name="' + escapeHtml(name) + '">−</button>' +
+              '<span>' + qty + '</span>' +
+              '<button type="button" data-step="1" data-name="' + escapeHtml(name) + '">+</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join("");
+    }
+
+    function ensureInventoryItem(name, defaultTotal) {
+      const clean = name.trim();
+      if (!clean) return;
+      if (!state.inventory.some((x) => x.name === clean)) {
+        state.inventory.push({ id: uid("inv"), name: clean, total: defaultTotal || 0 });
+      }
+    }
+
+    function saveTradeFromModal() {
+      const cn = $("fCn").value.trim();
+      if (!cn) {
+        showToast("请填写对方 CN");
+        $("fCn").focus();
+        return;
+      }
+
+      const id = $("fId").value;
+      const status = $("fStatus").value;
+      const myItems = Object.entries(ui.modalMyItems)
+        .filter(([, q]) => q > 0)
+        .map(([name, qty]) => ({ name, qty }));
+
+      for (const it of myItems) ensureInventoryItem(it.name, 0);
+
+      let actualTime = $("fActualTime").value.trim();
+      if (status === "done" && !actualTime) {
+        actualTime = formatNow();
+      } else if (status !== "done") {
+        actualTime = "";
+      }
+
+      const now = Date.now();
+      const record = {
+        id: id || uid("tr"),
+        cn,
+        status,
+        starred: $("fStarred").checked,
+        myItems,
+        theirItems: $("fTheirItems").value.trim(),
+        planDate: $("fPlanDate").value.trim(),
+        planTime: $("fPlanTime").value.trim(),
+        location: $("fLocation").value.trim(),
+        sourcePlatform: ui.modalSourcePlatform,
+        sourceDetail: $("fSourceDetail").value.trim(),
+        actualTime,
+        notes: $("fNotes").value.trim(),
+        updatedAt: now
+      };
+
+      if (id) {
+        const idx = state.trades.findIndex((x) => x.id === id);
+        if (idx >= 0) {
+          record.createdAt = state.trades[idx].createdAt || now;
+          state.trades[idx] = record;
+        } else {
+          record.createdAt = now;
+          state.trades.unshift(record);
+        }
+      } else {
+        record.createdAt = now;
+        state.trades.unshift(record);
+      }
+
+      saveState();
+      closeTradeModal();
+      renderAll();
+      showToast(id ? "已更新约换记录" : "已添加约换记录");
+    }
+
+    function toggleTradeDone(tradeId) {
+      const t = state.trades.find((x) => x.id === tradeId);
+      if (!t) return;
+      const prevStatus = t.status;
+      const prevActual = t.actualTime;
+
+      if (t.status === "done") {
+        t.status = "confirmed";
+        t.actualTime = "";
+        t.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast("已取消「" + t.cn + "」的已换标记", () => {
+          t.status = prevStatus;
+          t.actualTime = prevActual;
+          t.updatedAt = Date.now();
+          saveState();
+          renderAll();
+        });
+      } else {
+        t.status = "done";
+        t.actualTime = formatNow();
+        t.updatedAt = Date.now();
+        saveState();
+        renderAll();
+        showToast("已标记「" + t.cn + "」为已交换 (" + t.actualTime.slice(11) + ")", () => {
+          t.status = prevStatus;
+          t.actualTime = prevActual;
+          t.updatedAt = Date.now();
+          saveState();
+          renderAll();
+        });
+      }
+    }
+
+    function toggleTradeStar(tradeId) {
+      const t = state.trades.find((x) => x.id === tradeId);
+      if (!t) return;
+      t.starred = !t.starred;
+      t.updatedAt = Date.now();
+      saveState();
+      renderAll();
+      showToast(t.starred ? ("★ 已将「" + t.cn + "」设为重点关注") : ("已取消「" + t.cn + "」的重点关注"));
+    }
+
+    function copyCurrentModalSummary() {
+      const cn = $("fCn").value.trim();
+      const myItems = Object.entries(ui.modalMyItems)
+        .filter(([, q]) => q > 0)
+        .map(([name, qty]) => name + "×" + qty)
+        .join("、");
+      const theirItems = $("fTheirItems").value.trim();
+      const dt = [$("fPlanDate").value.trim(), $("fPlanTime").value.trim()].filter(Boolean).join(" ");
+      const loc = $("fLocation").value.trim();
+      const parts = ["无料约换核对"];
+      if (cn) parts.push("对方：" + cn);
+      if (myItems) parts.push("我出：" + myItems);
+      if (theirItems) parts.push("对方出：" + theirItems);
+      if (dt) parts.push("时间：" + dt);
+      if (loc) parts.push("地点：" + loc);
+      copyRawText(parts.join("｜"), "已复制核对信息");
+    }
+
+    // ==================== CSV Import & Export (RFC 4180 + GBK Fallback) ====================
+    const CSV_HEADERS = [
+      "记录ID", "对方CN", "状态", "重点关注", "我方无料", "对方无料",
+      "约定日期", "约定时间", "交换地点", "信息来源", "实际交换时间", "备注"
+    ];
+
+    function csvEscape(val) {
+      const s = String(val === null || val === undefined ? "" : val);
+      if (/[",\r\n]/.test(s)) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function buildCsvContent(tradesList) {
+      const lines = [CSV_HEADERS.map(csvEscape).join(",")];
+      for (const t of tradesList) {
+        const stLabel = (STATUS_MAP[t.status] || STATUS_MAP.confirmed).label;
+        const row = [
+          t.id,
+          t.cn,
+          stLabel,
+          t.starred ? "是" : "",
+          formatMyItems(t.myItems),
+          t.theirItems || "",
+          t.planDate || "",
+          t.planTime || "",
+          t.location || "",
+          formatSource(t),
+          t.actualTime || "",
+          t.notes || ""
+        ];
+        lines.push(row.map(csvEscape).join(","));
+      }
+      return "\uFEFF" + lines.join("\r\n");
+    }
+
+    function decodeCsvBuffer(buf) {
+      try {
+        return new TextDecoder("utf-8", { fatal: true }).decode(buf);
+      } catch (e) {
+        try {
+          return new TextDecoder("gb18030").decode(buf);
+        } catch (e2) {
+          return new TextDecoder("utf-8").decode(buf);
+        }
+      }
+    }
+
+    function parseCsvText(text) {
+      const src = text.replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let field = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < src.length; i++) {
+        const ch = src[i];
+        if (inQuotes) {
+          if (ch === '"') {
+            if (src[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else {
+              inQuotes = false;
+            }
+          } else {
+            field += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(field);
+            field = "";
+          } else if (ch === "\r") {
+            if (src[i + 1] === "\n") i++;
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else if (ch === "\n") {
+            row.push(field);
+            rows.push(row);
+            row = [];
+            field = "";
+          } else {
+            field += ch;
+          }
+        }
+      }
+      if (field.length > 0 || row.length > 0) {
+        row.push(field);
+        rows.push(row);
+      }
+      return rows.filter((r) => r.some((cell) => cell.trim() !== ""));
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 250);
+    }
+
+    function handleExportCsv() {
+      if (!state.trades.length) {
+        showToast("当前没有可导出的记录");
+        return;
+      }
+      const csv = buildCsvContent(state.trades);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      triggerDownload(blob, "无料约换记录_" + formatFileStamp() + ".csv");
+      showToast("已导出 " + state.trades.length + " 条记录（CSV）");
+    }
+
+    function handleDownloadTemplate() {
+      const sample = [{
+        id: "",
+        cn: "同好示例A",
+        status: "confirmed",
+        starred: true,
+        myItems: [{ name: "明信片", qty: 1 }, { name: "方形徽章", qty: 1 }],
+        theirItems: "透卡×1",
+        planDate: "2026-08-15",
+        planTime: "14:00",
+        location: "展馆东入口",
+        sourcePlatform: "QQ群",
+        sourceDetail: "漫展互换群",
+        actualTime: "",
+        notes: "备注信息示例（导入前可删掉本行）"
+      }];
+      const csv = buildCsvContent(sample);
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      triggerDownload(blob, "无料约换导入模板.csv");
+      showToast("已下载空白 CSV 模板");
+    }
+
+    function applyImportedTrades(imported, mode) {
+      if (mode === "replace") {
+        state.trades = imported;
+      } else {
+        const byId = new Map(state.trades.map((t, idx) => [t.id, idx]));
+        for (const item of imported) {
+          if (byId.has(item.id)) {
+            state.trades[byId.get(item.id)] = item;
+          } else {
+            state.trades.push(item);
+            byId.set(item.id, state.trades.length - 1);
+          }
+        }
+      }
+
+      let newInvCount = 0;
+      for (const item of imported) {
+        for (const mi of item.myItems) {
+          if (!state.inventory.some((x) => x.name === mi.name)) {
+            state.inventory.push({ id: uid("inv"), name: mi.name, total: 0 });
+            newInvCount++;
+          }
+        }
+      }
+
+      saveState();
+      renderAll();
+      showToast("成功导入 " + imported.length + " 条记录" + (newInvCount ? "（新增 " + newInvCount + " 种无料到库存）" : ""));
+    }
+
+    function handleImportCsvFile(file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const decoded = decodeCsvBuffer(reader.result);
+          const rows = parseCsvText(decoded);
+          if (rows.length < 2) {
+            showToast("CSV 内容为空或缺少数据行");
+            return;
+          }
+
+          const header = rows[0].map((h) => h.trim());
+          const colIdx = (aliases, fallback) => {
+            for (const a of aliases) {
+              const idx = header.findIndex((h) => h === a || h.includes(a));
+              if (idx >= 0) return idx;
+            }
+            return fallback;
+          };
+
+          const idxId     = colIdx(["记录ID", "ID", "id"], 0);
+          const idxCn     = colIdx(["对方CN", "CN", "cn", "昵称"], 1);
+          const idxStatus = colIdx(["状态"], 2);
+          const idxStar   = colIdx(["重点关注", "重点", "星标", "置顶"], -1);
+          const idxMy     = colIdx(["我方无料", "我出"], idxStar >= 0 ? 4 : 3);
+          const idxTheir  = colIdx(["对方无料", "对方"], idxStar >= 0 ? 5 : 4);
+          const idxDate   = colIdx(["约定日期", "日期"], idxStar >= 0 ? 6 : 5);
+          const idxTime   = colIdx(["约定时间", "时段"], idxStar >= 0 ? 7 : 6);
+          const idxLoc    = colIdx(["交换地点", "地点"], idxStar >= 0 ? 8 : 7);
+          const idxSrc    = colIdx(["信息来源", "来源"], idxStar >= 0 ? 9 : 8);
+          const idxActual = colIdx(["实际交换时间", "交换时间"], idxStar >= 0 ? 10 : 9);
+          const idxNotes  = colIdx(["备注"], idxStar >= 0 ? 11 : 10);
+
+          const imported = [];
+          const now = Date.now();
+
+          for (let i = 1; i < rows.length; i++) {
+            const r = rows[i];
+            const get = (idx) => (idx >= 0 && idx < r.length ? r[idx].trim() : "");
+            const cn = get(idxCn);
+            if (!cn) continue;
+
+            const rawStatus = get(idxStatus);
+            const status = LABEL_TO_STATUS[rawStatus] || "confirmed";
+            const srcObj = parseSource(get(idxSrc));
+            const myItems = parseMyItems(get(idxMy));
+
+            imported.push({
+              id: get(idxId) || uid("tr"),
+              cn,
+              status,
+              starred: idxStar >= 0 ? parseStarFlag(get(idxStar)) : false,
+              myItems,
+              theirItems: get(idxTheir),
+              planDate: normalizeDateStr(get(idxDate)),
+              planTime: get(idxTime),
+              location: get(idxLoc),
+              sourcePlatform: srcObj.sourcePlatform,
+              sourceDetail: srcObj.sourceDetail,
+              actualTime: normalizeDateTimeStr(get(idxActual)),
+              notes: get(idxNotes),
+              createdAt: now + i,
+              updatedAt: now + i
+            });
+          }
+
+          if (!imported.length) {
+            showToast("未解析到有效记录，请检查「对方CN」列是否为空");
+            return;
+          }
+
+          const modeEl = document.querySelector('input[name="csvImportMode"]:checked');
+          const mode = modeEl ? modeEl.value : "merge";
+
+          if (mode === "replace" && state.trades.length > 0) {
+            showConfirmDialog({
+              title: "确认覆盖导入",
+              message: "将清空现有的 " + state.trades.length + " 条约换记录，并替换为 CSV 中的 " + imported.length + " 条记录。",
+              confirmText: "确认覆盖",
+              danger: true,
+              requireCheck: true,
+              checkLabel: "我已确认覆盖当前数据",
+              onConfirm: () => applyImportedTrades(imported, "replace")
+            });
+          } else {
+            applyImportedTrades(imported, mode);
+          }
+        } catch (err) {
+          console.error(err);
+          showToast("CSV 解析失败，请检查文件格式");
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    // ==================== Plain Text Export ====================
+    function generatePlainText() {
+      const onlyPending = $("txtOnlyPending").checked;
+      const groupByLoc = $("txtGroupLoc").checked;
+      const includeInv = $("txtIncludeInv").checked;
+
+      const all = state.trades;
+      const doneCnt = all.filter((t) => t.status === "done").length;
+      const activeCnt = all.filter((t) => t.status !== "done" && t.status !== "cancelled").length;
+      const cancelCnt = all.filter((t) => t.status === "cancelled").length;
+
+      const lines = [];
+      lines.push("【无料约换清单】导出时间：" + formatNow());
+      lines.push("总计 " + all.length + " 条｜待换 " + activeCnt + "｜已换 " + doneCnt + (cancelCnt ? "｜已取消 " + cancelCnt : ""));
+
+      if (includeInv) {
+        const invStats = computeInventoryStats();
+        if (invStats.length) {
+          lines.push("");
+          lines.push("── 我方无料库存 ──");
+          for (const row of invStats) {
+            if (row.total > 0) {
+              const remStr = row.remaining < 0 ? ("超约 " + Math.abs(row.remaining)) : ("余 " + row.remaining);
+              lines.push("• " + row.name + "：已发 " + row.doneQty + " / 待发 " + row.reservedQty + " / " + remStr + "（共 " + row.total + "）");
+            } else {
+              lines.push("• " + row.name + "：已发 " + row.doneQty + " / 待发 " + row.reservedQty);
+            }
+          }
+        }
+      }
+
+      const targetList = all.filter((t) => {
+        if (onlyPending) return t.status !== "done" && t.status !== "cancelled";
+        return true;
+      }).slice().sort((a, b) => sortTradePair(a, b, state.prefs.sortBy || "time"));
+
+      const formatItemBlock = (t, idx) => {
+        const st = (STATUS_MAP[t.status] || STATUS_MAP.confirmed).label;
+        const starPrefix = t.starred ? "★" : "";
+        const headTime = [t.planDate ? t.planDate.slice(5) : "", t.planTime].filter(Boolean).join(" ");
+        const locPart = (!groupByLoc && t.location) ? (" · " + t.location) : "";
+        const b = [];
+        b.push(idx + ". " + starPrefix + t.cn + " [" + st + "]" + (headTime ? " " + headTime : "") + locPart);
+        b.push("   我出：" + (formatMyItems(t.myItems) || "未填") + " ｜ 对方：" + (t.theirItems || "未填"));
+        const extras = [];
+        if (formatSource(t)) extras.push("来源：" + formatSource(t));
+        if (t.status === "done" && t.actualTime) extras.push("实换：" + t.actualTime);
+        if (t.notes) extras.push("备注：" + t.notes.replace(/\s+/g, " "));
+        if (extras.length) b.push("   " + extras.join(" ｜ "));
+        return b.join("\n");
+      };
+
+      const pendingItems = targetList.filter((t) => t.status !== "done" && t.status !== "cancelled");
+      const doneItems = targetList.filter((t) => t.status === "done");
+      const cancelItems = targetList.filter((t) => t.status === "cancelled");
+
+      if (pendingItems.length) {
+        lines.push("");
+        lines.push("── 待交换（" + pendingItems.length + "） ──");
+        if (groupByLoc) {
+          const groups = buildLocationGroups(pendingItems);
+          for (const g of groups) {
+            const title = (g.dateStr ? g.dateStr + " · " : "") + g.locStr;
+            lines.push("■ " + title + (g.prepText ? "（待出：" + g.prepText + "）" : ""));
+            g.items.forEach((t, i) => lines.push(formatItemBlock(t, i + 1)));
+          }
+        } else {
+          pendingItems.forEach((t, i) => lines.push(formatItemBlock(t, i + 1)));
+        }
+      }
+
+      if (!onlyPending && doneItems.length) {
+        lines.push("");
+        lines.push("── 已交换（" + doneItems.length + "） ──");
+        doneItems.forEach((t, i) => lines.push(formatItemBlock(t, i + 1)));
+      }
+
+      if (!onlyPending && cancelItems.length) {
+        lines.push("");
+        lines.push("── 已取消（" + cancelItems.length + "） ──");
+        cancelItems.forEach((t, i) => lines.push(formatItemBlock(t, i + 1)));
+      }
+
+      if (!targetList.length) {
+        lines.push("");
+        lines.push("（当前条件下暂无记录）");
+      }
+
+      return lines.join("\n");
+    }
+
+    function renderTextPreview() {
+      $("textPreview").value = generatePlainText();
+    }
+
+    function copyRawText(text, okMsg) {
+      const doneMsg = okMsg || "已复制到剪贴板";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(doneMsg);
+        }).catch(() => fallbackCopyText(text, doneMsg));
+      } else {
+        fallbackCopyText(text, doneMsg);
+      }
+    }
+
+    function fallbackCopyText(text, okMsg) {
+      const tmp = document.createElement("textarea");
+      tmp.value = text;
+      tmp.style.position = "fixed";
+      tmp.style.opacity = "0";
+      document.body.appendChild(tmp);
+      tmp.focus();
+      tmp.select();
+      try {
+        document.execCommand("copy");
+        showToast(okMsg);
+      } catch (e) {
+        showToast("自动复制失败，请手动复制");
+      }
+      document.body.removeChild(tmp);
+    }
+
+    // ==================== Long Image (PNG Canvas) ====================
+    function wrapCanvasText(ctx, text, maxWidth) {
+      const str = String(text || "");
+      if (!str) return [""];
+      const paragraphs = str.split(/\r?\n/);
+      const out = [];
+      for (const para of paragraphs) {
+        if (!para) {
+          out.push("");
+          continue;
+        }
+        let line = "";
+        for (const ch of para) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line.length > 0) {
+            out.push(line);
+            line = ch;
+          } else {
+            line = test;
+          }
+        }
+        if (line) out.push(line);
+      }
+      return out;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.arcTo(x + w, y, x + w, y + h, rad);
+      ctx.arcTo(x + w, y + h, x, y + h, rad);
+      ctx.arcTo(x, y + h, x, y, rad);
+      ctx.arcTo(x, y, x + w, y, rad);
+      ctx.closePath();
+    }
+
+    function renderLongImageDataUrl() {
+      const onlyPending = $("imgOnlyPending").checked;
+      const includeInv = $("imgIncludeInv").checked;
+
+      const W = 750;
+      const PAD = 28;
+      const CW = W - PAD * 2;
+      const FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+
+      const invStats = includeInv ? computeInventoryStats() : [];
+      const trades = state.trades.filter((t) => {
+        if (onlyPending) return t.status !== "done" && t.status !== "cancelled";
+        return true;
+      }).slice().sort((a, b) => sortTradePair(a, b, "time"));
+
+      const activeCnt = state.trades.filter((t) => t.status !== "done" && t.status !== "cancelled").length;
+      const doneCnt = state.trades.filter((t) => t.status === "done").length;
+
+      const measureCanvas = document.createElement("canvas");
+      const mctx = measureCanvas.getContext("2d");
+
+      const groups = new Map();
+      for (const t of trades) {
+        let gKey;
+        if (t.status === "done") gKey = "✓ 已交换";
+        else if (t.status === "cancelled") gKey = "已取消";
+        else gKey = ((t.planDate ? t.planDate + " · " : "") + ((t.location || "").trim() || "待定地点"));
+        if (!groups.has(gKey)) groups.set(gKey, []);
+        groups.get(gKey).push(t);
+      }
+
+      const cardLayouts = [];
+      let totalH = 132 + 86;
+
+      if (invStats.length) {
+        totalH += 44 + invStats.length * 64 + 18;
+      }
+
+      if (!trades.length) {
+        totalH += 100;
+      } else {
+        for (const [gKey, arr] of groups.entries()) {
+          totalH += 42;
+          const groupCards = [];
+          for (const t of arr) {
+            mctx.font = "500 22px " + FONT_FAMILY;
+            const outLines = wrapCanvasText(mctx, "我出：" + (formatMyItems(t.myItems) || "未填"), CW - 36);
+            const inLines = wrapCanvasText(mctx, "对方：" + (t.theirItems || "未填"), CW - 36);
+
+            const metaParts = [];
+            const dt = [t.planDate ? t.planDate.slice(5) : "", t.planTime].filter(Boolean).join(" ");
+            if (dt) metaParts.push("时间 " + dt);
+            if (t.location) metaParts.push("地点 " + t.location);
+            if (formatSource(t)) metaParts.push("来源 " + formatSource(t));
+            if (t.status === "done" && t.actualTime) metaParts.push("实换 " + t.actualTime);
+
+            mctx.font = "400 20px " + FONT_FAMILY;
+            const metaLines = metaParts.length ? wrapCanvasText(mctx, metaParts.join("  |  "), CW - 36) : [];
+            const noteLines = t.notes ? wrapCanvasText(mctx, "备注：" + t.notes, CW - 36) : [];
+
+            const cardH = 54 +
+              outLines.length * 30 +
+              inLines.length * 30 + 6 +
+              (metaLines.length ? metaLines.length * 27 + 6 : 0) +
+              (noteLines.length ? noteLines.length * 27 + 8 : 0) +
+              16;
+
+            groupCards.push({ t, outLines, inLines, metaLines, noteLines, cardH });
+            totalH += cardH + 14;
+          }
+          cardLayouts.push({ gKey, cards: groupCards });
+          totalH += 8;
+        }
+      }
+
+      totalH += 56;
+
+      const scale = totalH * 2 <= 15000 ? 2 : Math.max(1, Math.floor((15000 / totalH) * 10) / 10);
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(W * scale);
+      canvas.height = Math.round(totalH * scale);
+      const ctx = canvas.getContext("2d");
+      ctx.scale(scale, scale);
+
+      ctx.fillStyle = "#F4F5F7";
+      ctx.fillRect(0, 0, W, totalH);
+
+      ctx.fillStyle = "#14181F";
+      ctx.fillRect(0, 0, W, 118);
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 32px " + FONT_FAMILY;
+      ctx.fillText("无料约换清单", PAD, 54);
+
+      ctx.fillStyle = "#9CA3AF";
+      ctx.font = "400 20px " + FONT_FAMILY;
+      ctx.fillText("导出时间：" + formatNow() + (onlyPending ? "  ·  仅显示待交换" : ""), PAD, 90);
+
+      let y = 136;
+
+      const kpis = [
+        { label: "总记录", val: String(state.trades.length), color: "#14181F" },
+        { label: "待交换", val: String(activeCnt), color: "#1D4ED8" },
+        { label: "已交换", val: String(doneCnt), color: "#059669" }
+      ];
+      const kw = (CW - 20) / 3;
+      kpis.forEach((k, idx) => {
+        const kx = PAD + idx * (kw + 10);
+        drawRoundRect(ctx, kx, y, kw, 70, 10);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fill();
+        ctx.strokeStyle = "#E5E7EB";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = k.color;
+        ctx.font = "700 28px " + FONT_FAMILY;
+        ctx.textAlign = "center";
+        ctx.fillText(k.val, kx + kw / 2, y + 36);
+
+        ctx.fillStyle = "#6B7280";
+        ctx.font = "500 18px " + FONT_FAMILY;
+        ctx.fillText(k.label, kx + kw / 2, y + 59);
+      });
+      ctx.textAlign = "left";
+      y += 90;
+
+      if (invStats.length) {
+        ctx.fillStyle = "#14181F";
+        ctx.font = "700 24px " + FONT_FAMILY;
+        ctx.fillText("我方无料库存余量", PAD, y + 24);
+        y += 42;
+
+        for (const row of invStats) {
+          drawRoundRect(ctx, PAD, y, CW, 56, 10);
+          ctx.fillStyle = row.level === "over" ? "#FFF1F2" : "#FFFFFF";
+          ctx.fill();
+          ctx.strokeStyle = row.level === "over" ? "#FDA4AF" : "#E5E7EB";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = "#14181F";
+          ctx.font = "700 21px " + FONT_FAMILY;
+          ctx.fillText(row.name, PAD + 16, y + 26);
+
+          const summary = row.total > 0
+            ? ("已发 " + row.doneQty + " / 待发 " + row.reservedQty + " / " + (row.remaining < 0 ? "超约 " + Math.abs(row.remaining) : "余 " + row.remaining) + "（共 " + row.total + "）")
+            : ("已发 " + row.doneQty + " / 待发 " + row.reservedQty + "（未设上限）");
+          ctx.fillStyle = row.level === "over" ? "#E11D48" : "#4B5563";
+          ctx.font = "500 19px " + FONT_FAMILY;
+          ctx.textAlign = "right";
+          ctx.fillText(summary, PAD + CW - 16, y + 26);
+          ctx.textAlign = "left";
+
+          const bx = PAD + 16;
+          const by = y + 38;
+          const bw = CW - 32;
+          drawRoundRect(ctx, bx, by, bw, 8, 4);
+          ctx.fillStyle = "#E5E7EB";
+          ctx.fill();
+
+          if (row.total > 0) {
+            ctx.save();
+            drawRoundRect(ctx, bx, by, bw, 8, 4);
+            ctx.clip();
+            if (row.remaining < 0) {
+              ctx.fillStyle = "#E11D48";
+              ctx.fillRect(bx, by, bw, 8);
+            } else {
+              const doneW = Math.min(bw, bw * (row.doneQty / row.total));
+              const resW = Math.min(bw - doneW, bw * (row.reservedQty / row.total));
+              if (doneW > 0) {
+                ctx.fillStyle = "#059669";
+                ctx.fillRect(bx, by, doneW, 8);
+              }
+              if (resW > 0) {
+                ctx.fillStyle = "#1D4ED8";
+                ctx.fillRect(bx + doneW, by, resW, 8);
+              }
+            }
+            ctx.restore();
+          }
+          y += 64;
+        }
+        y += 14;
+      }
+
+      if (!trades.length) {
+        ctx.fillStyle = "#6B7280";
+        ctx.font = "500 22px " + FONT_FAMILY;
+        ctx.textAlign = "center";
+        ctx.fillText("当前条件下暂无约换记录", W / 2, y + 48);
+        ctx.textAlign = "left";
+        y += 96;
+      } else {
+        for (const group of cardLayouts) {
+          ctx.fillStyle = "#374151";
+          ctx.font = "700 22px " + FONT_FAMILY;
+          ctx.fillText("■ " + group.gKey + "（" + group.cards.length + "）", PAD, y + 26);
+          y += 40;
+
+          for (const item of group.cards) {
+            const { t, outLines, inLines, metaLines, noteLines, cardH } = item;
+            const st = STATUS_MAP[t.status] || STATUS_MAP.confirmed;
+            const isStarActive = t.starred && t.status !== "done" && t.status !== "cancelled";
+
+            drawRoundRect(ctx, PAD, y, CW, cardH, 12);
+            ctx.fillStyle = t.status === "done" ? "#FAFFFC" : (isStarActive ? "#FFFDF2" : "#FFFFFF");
+            ctx.fill();
+            ctx.strokeStyle = t.status === "done" ? "#A7F3D0" : (isStarActive ? "#FCD34D" : "#E5E7EB");
+            ctx.lineWidth = isStarActive ? 1.6 : 1.2;
+            ctx.stroke();
+
+            ctx.font = "700 18px " + FONT_FAMILY;
+            const pillW = ctx.measureText(st.label).width + 22;
+            const pillX = PAD + CW - 18 - pillW;
+
+            ctx.fillStyle = "#14181F";
+            ctx.font = "700 24px " + FONT_FAMILY;
+            const maxCnW = pillX - (PAD + 18) - 12;
+            let displayCn = (t.starred ? "★ " : "") + t.cn;
+            if (ctx.measureText(displayCn).width > maxCnW) {
+              while (displayCn.length > 1 && ctx.measureText(displayCn + "…").width > maxCnW) {
+                displayCn = displayCn.slice(0, -1);
+              }
+              displayCn += "…";
+            }
+            ctx.fillText(displayCn, PAD + 18, y + 36);
+
+            ctx.font = "700 18px " + FONT_FAMILY;
+            drawRoundRect(ctx, pillX, y + 14, pillW, 28, 14);
+            ctx.fillStyle = st.bg;
+            ctx.fill();
+            ctx.fillStyle = st.color;
+            ctx.fillText(st.label, pillX + 11, y + 34);
+
+            let cy = y + 66;
+            ctx.font = "500 22px " + FONT_FAMILY;
+            ctx.fillStyle = "#1E40AF";
+            for (const line of outLines) {
+              ctx.fillText(line, PAD + 18, cy);
+              cy += 30;
+            }
+            ctx.fillStyle = "#9D174D";
+            for (const line of inLines) {
+              ctx.fillText(line, PAD + 18, cy);
+              cy += 30;
+            }
+
+            if (metaLines.length) {
+              cy += 4;
+              ctx.font = "400 20px " + FONT_FAMILY;
+              ctx.fillStyle = "#4B5563";
+              for (const line of metaLines) {
+                ctx.fillText(line, PAD + 18, cy);
+                cy += 27;
+              }
+            }
+
+            if (noteLines.length) {
+              cy += 4;
+              ctx.font = "400 20px " + FONT_FAMILY;
+              ctx.fillStyle = "#6B7280";
+              for (const line of noteLines) {
+                ctx.fillText(line, PAD + 18, cy);
+                cy += 27;
+              }
+            }
+
+            y += cardH + 14;
+          }
+          y += 8;
+        }
+      }
+
+      ctx.fillStyle = "#9CA3AF";
+      ctx.font = "400 18px " + FONT_FAMILY;
+      ctx.textAlign = "center";
+      ctx.fillText("无料约换记录 · 本地生成", W / 2, totalH - 22);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    // ==================== Anonymized Sample Data ====================
+    function doLoadSampleData() {
+      const samplesInv = [
+        { name: "明信片", total: 20 },
+        { name: "方形徽章", total: 15 },
+        { name: "透卡", total: 30 }
+      ];
+      for (const s of samplesInv) {
+        const existing = state.inventory.find((x) => x.name === s.name);
+        if (!existing) {
+          state.inventory.push({ id: uid("inv"), name: s.name, total: s.total });
+        } else if (existing.total === 0) {
+          existing.total = s.total;
+        }
+      }
+      const now = Date.now();
+      state.trades.unshift(
+        {
+          id: uid("tr"),
+          cn: "同好A（示例）",
+          status: "confirmed",
+          starred: false,
+          myItems: [{ name: "明信片", qty: 1 }, { name: "透卡", qty: 1 }],
+          theirItems: "贴纸套组×1",
+          planDate: "2026-08-15",
+          planTime: "11:00",
+          location: "展馆东入口",
+          sourcePlatform: "QQ群",
+          sourceDetail: "漫展互换群",
+          actualTime: "",
+          notes: "穿浅色外套，检票口右侧集合",
+          createdAt: now,
+          updatedAt: now
+        },
+        {
+          id: uid("tr"),
+          cn: "同好B（示例）",
+          status: "confirmed",
+          starred: true,
+          myItems: [{ name: "方形徽章", qty: 1 }],
+          theirItems: "色纸×1",
+          planDate: "2026-08-15",
+          planTime: "14:00",
+          location: "展馆东入口",
+          sourcePlatform: "小红书",
+          sourceDetail: "私信已确认",
+          actualTime: "",
+          notes: "重点互换对象，下午两点左右见面",
+          createdAt: now - 1000,
+          updatedAt: now - 1000
+        },
+        {
+          id: uid("tr"),
+          cn: "同好C（示例）",
+          status: "pending",
+          starred: false,
+          myItems: [{ name: "明信片", qty: 2 }],
+          theirItems: "挂件×1",
+          planDate: "2026-08-15",
+          planTime: "下午",
+          location: "馆内休憩区",
+          sourcePlatform: "微博",
+          sourceDetail: "超话互换贴",
+          actualTime: "",
+          notes: "待展前一天再定具体时间",
+          createdAt: now - 2000,
+          updatedAt: now - 2000
+        },
+        {
+          id: uid("tr"),
+          cn: "同好D（示例）",
+          status: "done",
+          starred: false,
+          myItems: [{ name: "方形徽章", qty: 1 }],
+          theirItems: "明信片×2",
+          planDate: "2026-08-15",
+          planTime: "10:20",
+          location: "展馆东入口",
+          sourcePlatform: "微信",
+          sourceDetail: "好友介绍",
+          actualTime: "2026-08-15 10:28",
+          notes: "已顺利面交",
+          createdAt: now - 3000,
+          updatedAt: now - 3000
+        },
+        {
+          id: uid("tr"),
+          cn: "同好E（示例）",
+          status: "postponed",
+          starred: false,
+          myItems: [{ name: "透卡", qty: 1 }],
+          theirItems: "钥匙扣×1",
+          planDate: "2026-08-16",
+          planTime: "上午",
+          location: "",
+          sourcePlatform: "闲鱼",
+          sourceDetail: "",
+          actualTime: "",
+          notes: "改约次日或邮寄",
+          createdAt: now - 4000,
+          updatedAt: now - 4000
+        }
+      );
+      saveState();
+      switchTab("trades");
+      renderAll();
+      showToast("已填入 5 条示例数据");
+    }
+
+    function requestLoadSampleData() {
+      if (state.trades.length > 0) {
+        showConfirmDialog({
+          title: "追加演示数据",
+          message: "当前已有 " + state.trades.length + " 条记录，确定在现有记录中追加 5 条匿名示例数据吗？",
+          confirmText: "确认追加",
+          danger: false,
+          onConfirm: doLoadSampleData
+        });
+      } else {
+        doLoadSampleData();
+      }
+    }
+
+    // ==================== Tab Switching & Event Wiring ====================
+    function switchTab(tabName) {
+      ui.activeTab = tabName;
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-panel").forEach((p) => {
+        p.classList.toggle("active", p.id === "tab-" + tabName);
+      });
+      $("fabAddBtn").classList.toggle("hidden", tabName !== "trades");
+      if (tabName === "export") renderTextPreview();
+      if (tabName === "stats") renderStatsTab();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".nav-tab").forEach((btn) => {
+        btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+      });
+
+      // KPI quick jump
+      $("kpiGrid").addEventListener("click", (e) => {
+        const card = e.target.closest(".kpi-card");
+        if (!card) return;
+        if (card.dataset.jumpTab) {
+          switchTab(card.dataset.jumpTab);
+        } else if (card.dataset.jumpFilter) {
+          ui.statusFilter = card.dataset.jumpFilter;
+          document.querySelectorAll("#statusFilters .chip").forEach((c) => {
+            c.classList.toggle("active", c.dataset.status === ui.statusFilter);
+          });
+          if (ui.statusFilter === "done" && state.prefs.hideDone) {
+            state.prefs.hideDone = false;
+            saveState();
+          }
+          renderAll();
+        }
+      });
+
+      // Search
+      $("searchInput").addEventListener("input", (e) => {
+        ui.searchQuery = e.target.value;
+        $("searchClear").classList.toggle("show", ui.searchQuery.length > 0);
+        renderTrades();
+      });
+      $("searchClear").addEventListener("click", () => {
+        ui.searchQuery = "";
+        $("searchInput").value = "";
+        $("searchClear").classList.remove("show");
+        renderTrades();
+      });
+
+      // Status filter chips
+      $("statusFilters").addEventListener("click", (e) => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        ui.statusFilter = chip.dataset.status;
+        document.querySelectorAll("#statusFilters .chip").forEach((c) => {
+          c.classList.toggle("active", c === chip);
+        });
+        if (ui.statusFilter === "done" && state.prefs.hideDone) {
+          state.prefs.hideDone = false;
+          saveState();
+        }
+        renderAll();
+      });
+
+      // View mode, sort selector, hide done & collapse all groups
+      $("viewListBtn").addEventListener("click", () => {
+        state.prefs.groupByLoc = false;
+        saveState();
+        renderAll();
+      });
+      $("viewGroupBtn").addEventListener("click", () => {
+        state.prefs.groupByLoc = true;
+        saveState();
+        renderAll();
+      });
+      $("sortSelect").addEventListener("change", (e) => {
+        state.prefs.sortBy = e.target.value;
+        saveState();
+        renderAll();
+      });
+      $("hideDoneCheck").addEventListener("change", (e) => {
+        state.prefs.hideDone = e.target.checked;
+        saveState();
+        renderAll();
+      });
+      $("toggleAllGroupsBtn").addEventListener("click", () => {
+        const groups = buildLocationGroups(getFilteredTrades());
+        const shouldExpand = $("toggleAllGroupsBtn").textContent === "展开全部";
+        groups.forEach((g) => {
+          ui.collapsedGroups[g.key] = !shouldExpand;
+        });
+        renderTrades();
+      });
+
+      // Trades list & group interactions
+      $("tradesContainer").addEventListener("click", (e) => {
+        const actionEl = e.target.closest("[data-action]");
+        if (!actionEl) return;
+        const action = actionEl.dataset.action;
+        if (action === "toggle-done") {
+          e.stopPropagation();
+          toggleTradeDone(actionEl.dataset.id);
+        } else if (action === "toggle-star") {
+          e.stopPropagation();
+          toggleTradeStar(actionEl.dataset.id);
+        } else if (action === "edit") {
+          openTradeModal(actionEl.dataset.id);
+        } else if (action === "toggle-group") {
+          const gKey = actionEl.dataset.groupKey;
+          const sec = actionEl.closest(".loc-group");
+          const nowCollapsed = !(sec && sec.classList.contains("collapsed"));
+          ui.collapsedGroups[gKey] = nowCollapsed;
+          renderTrades();
+        }
+      });
+
+      // Stats schedule quick jump
+      $("scheduleStats").addEventListener("click", (e) => {
+        const row = e.target.closest("[data-filter-loc]");
+        if (!row) return;
+        const loc = row.dataset.filterLoc;
+        ui.searchQuery = loc;
+        $("searchInput").value = loc;
+        $("searchClear").classList.toggle("show", loc.length > 0);
+        state.prefs.groupByLoc = true;
+        saveState();
+        switchTab("trades");
+        renderAll();
+      });
+
+      // FAB & Trade modal
+      $("fabAddBtn").addEventListener("click", () => openTradeModal(null));
+      $("closeTradeModal").addEventListener("click", closeTradeModal);
+      $("cancelTradeBtn").addEventListener("click", closeTradeModal);
+      $("copySummaryBtn").addEventListener("click", copyCurrentModalSummary);
+      $("tradeModal").addEventListener("click", (e) => {
+        if (e.target === $("tradeModal")) closeTradeModal();
+      });
+      $("fStatus").addEventListener("change", toggleActualTimeVisibility);
+      $("fStarred").addEventListener("change", syncStarToggleBox);
+      $("fLocation").addEventListener("input", syncLocationPresetHighlight);
+      $("locationPresets").addEventListener("click", (e) => {
+        const chip = e.target.closest(".quick-chip");
+        if (!chip) return;
+        $("fLocation").value = chip.dataset.loc;
+        syncLocationPresetHighlight();
+      });
+      $("fillNowBtn").addEventListener("click", () => {
+        $("fActualTime").value = formatNow();
+      });
+      $("tradeForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        saveTradeFromModal();
+      });
+      $("quickAddItemName").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          $("quickAddItemBtn").click();
+        }
+      });
+      $("saveTradeBtn").addEventListener("click", saveTradeFromModal);
+
+      // Single trade delete with custom two-step confirmation + undo toast
+      $("deleteTradeBtn").addEventListener("click", () => {
+        const id = $("fId").value;
+        const idx = state.trades.findIndex((x) => x.id === id);
+        if (idx < 0) return;
+        const target = state.trades[idx];
+        showConfirmDialog({
+          title: "删除约换记录",
+          message: "确定删除与「" + target.cn + "」的这条约换记录吗？\n（删除后 5 秒内可通过底部提示撤销）",
+          confirmText: "确认删除",
+          danger: true,
+          onConfirm: () => {
+            const backup = Object.assign({}, target);
+            state.trades.splice(idx, 1);
+            saveState();
+            closeTradeModal();
+            renderAll();
+            showToast("已删除「" + backup.cn + "」的记录", () => {
+              state.trades.splice(Math.min(idx, state.trades.length), 0, backup);
+              saveState();
+              renderAll();
+            });
+          }
+        });
+      });
+
+      // Modal presets & stepper
+      $("timePresets").addEventListener("click", (e) => {
+        const chip = e.target.closest(".quick-chip");
+        if (chip) $("fPlanTime").value = chip.dataset.val;
+      });
+      $("sourcePresets").addEventListener("click", (e) => {
+        const chip = e.target.closest(".quick-chip");
+        if (!chip) return;
+        ui.modalSourcePlatform = (ui.modalSourcePlatform === chip.dataset.val) ? "" : chip.dataset.val;
+        syncSourcePresetChips();
+      });
+      $("myItemsPicker").addEventListener("click", (e) => {
+        const btn = e.target.closest("button[data-step]");
+        if (!btn) return;
+        const name = btn.dataset.name;
+        const delta = parseInt(btn.dataset.step, 10);
+        const cur = ui.modalMyItems[name] || 0;
+        ui.modalMyItems[name] = Math.max(0, cur + delta);
+        renderMyItemsPicker();
+      });
+      $("quickAddItemBtn").addEventListener("click", () => {
+        const name = $("quickAddItemName").value.trim();
+        if (!name) return;
+        ensureInventoryItem(name, 0);
+        ui.modalMyItems[name] = (ui.modalMyItems[name] || 0) + 1;
+        $("quickAddItemName").value = "";
+        saveState();
+        renderMyItemsPicker();
+      });
+
+      // Inventory tab
+      $("addInvBtn").addEventListener("click", () => {
+        const name = $("newInvName").value.trim();
+        const total = Math.max(0, parseInt($("newInvTotal").value, 10) || 0);
+        if (!name) {
+          showToast("请输入无料名称");
+          $("newInvName").focus();
+          return;
+        }
+        const existing = state.inventory.find((x) => x.name === name);
+        if (existing) {
+          existing.total = total;
+          showToast("已更新「" + name + "」准备总数为 " + total);
+        } else {
+          state.inventory.push({ id: uid("inv"), name, total });
+          showToast("已添加无料「" + name + "」");
+        }
+        $("newInvName").value = "";
+        $("newInvTotal").value = "";
+        saveState();
+        renderAll();
+      });
+
+      $("inventoryList").addEventListener("change", (e) => {
+        const inp = e.target.closest(".inv-total-input");
+        if (!inp) return;
+        const name = inp.dataset.invName;
+        const val = Math.max(0, parseInt(inp.value, 10) || 0);
+        inp.value = val;
+        const existing = state.inventory.find((x) => x.name === name);
+        if (existing) {
+          existing.total = val;
+        } else {
+          state.inventory.push({ id: uid("inv"), name, total: val });
+        }
+        saveState();
+        renderAll();
+      });
+
+      // Inventory delete with custom two-step confirmation
+      $("inventoryList").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-del-inv]");
+        if (!btn) return;
+        const id = btn.dataset.delInv;
+        const idx = state.inventory.findIndex((x) => x.id === id);
+        if (idx < 0) return;
+        const item = state.inventory[idx];
+        showConfirmDialog({
+          title: "移除库存配置",
+          message: "确定从库存规划中移除「" + item.name + "」（准备总数 " + item.total + "）吗？\n已录入的约换记录不会被删除。",
+          confirmText: "确认移除",
+          danger: true,
+          onConfirm: () => {
+            const backup = Object.assign({}, item);
+            state.inventory.splice(idx, 1);
+            saveState();
+            renderAll();
+            showToast("已移除「" + backup.name + "」", () => {
+              state.inventory.splice(Math.min(idx, state.inventory.length), 0, backup);
+              saveState();
+              renderAll();
+            });
+          }
+        });
+      });
+
+      // Export & Import tab
+      $("exportCsvBtn").addEventListener("click", handleExportCsv);
+      $("downloadTemplateBtn").addEventListener("click", handleDownloadTemplate);
+      $("importCsvBtn").addEventListener("click", () => {
+        $("csvFileInput").value = "";
+        $("csvFileInput").click();
+      });
+      $("csvFileInput").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handleImportCsvFile(file);
+      });
+
+      ["txtOnlyPending", "txtGroupLoc", "txtIncludeInv"].forEach((id) => {
+        $(id).addEventListener("change", renderTextPreview);
+      });
+      $("copyTextBtn").addEventListener("click", () => {
+        const text = generatePlainText();
+        $("textPreview").value = text;
+        copyRawText(text, "已复制清单文本");
+      });
+      $("downloadTxtBtn").addEventListener("click", () => {
+        const text = generatePlainText();
+        const blob = new Blob([text], { type: "text/plain;charset=utf-8;" });
+        triggerDownload(blob, "无料约换清单_" + formatFileStamp() + ".txt");
+        showToast("已下载纯文本清单");
+      });
+
+      // Long image modal
+      const closeImageModal = () => closeBackdrop($("imageModal"));
+      $("genImageBtn").addEventListener("click", () => {
+        try {
+          const dataUrl = renderLongImageDataUrl();
+          ui.lastGeneratedDataUrl = dataUrl;
+          $("generatedImg").src = dataUrl;
+          openBackdrop($("imageModal"));
+        } catch (err) {
+          console.error(err);
+          showToast("长图生成失败：" + err.message);
+        }
+      });
+      $("closeImageModal").addEventListener("click", closeImageModal);
+      $("closeImageBtn").addEventListener("click", closeImageModal);
+      $("imageModal").addEventListener("click", (e) => {
+        if (e.target === $("imageModal")) closeImageModal();
+      });
+      $("downloadImgBtn").addEventListener("click", () => {
+        if (!ui.lastGeneratedDataUrl) return;
+        const a = document.createElement("a");
+        a.href = ui.lastGeneratedDataUrl;
+        a.download = "无料约换清单_" + formatFileStamp() + ".png";
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => document.body.removeChild(a), 200);
+        showToast("已触发长图下载，如未弹出也可长按图片保存");
+      });
+
+      // Data management (strict two-step clear all)
+      $("loadSampleBtn").addEventListener("click", requestLoadSampleData);
+      $("clearAllBtn").addEventListener("click", () => {
+        if (!state.trades.length && !state.inventory.length) {
+          showToast("当前数据已是空的");
+          return;
+        }
+        showConfirmDialog({
+          title: "清空全部数据",
+          message: "即将清空全部 " + state.trades.length + " 条约换记录与 " + state.inventory.length + " 项库存配置。\n建议先在上方「导出 CSV 文件」留存备份。",
+          confirmText: "彻底清空",
+          danger: true,
+          requireCheck: true,
+          checkLabel: "我已备份或确认彻底清空所有记录",
+          onConfirm: () => {
+            state.trades = [];
+            state.inventory = [];
+            ui.collapsedGroups = {};
+            saveState();
+            renderAll();
+            showToast("已清空全部记录");
+          }
+        });
+      });
+
+      // Confirm modal wiring
+      $("closeConfirmModal").addEventListener("click", closeConfirmDialog);
+      $("confirmCancelBtn").addEventListener("click", closeConfirmDialog);
+      $("confirmModal").addEventListener("click", (e) => {
+        if (e.target === $("confirmModal")) closeConfirmDialog();
+      });
+      $("confirmCheckbox").addEventListener("change", (e) => {
+        $("confirmOkBtn").disabled = !e.target.checked;
+      });
+      $("confirmOkBtn").addEventListener("click", () => {
+        const fn = ui.confirmCallback;
+        closeConfirmDialog();
+        if (fn) fn();
+      });
+
+      // Toast Undo
+      $("toastUndoBtn").addEventListener("click", () => {
+        if (ui.undoCallback) {
+          const fn = ui.undoCallback;
+          ui.undoCallback = null;
+          $("toast").classList.remove("show");
+          fn();
+          showToast("已撤销操作");
+        }
+      });
+
+      // ESC key closes topmost modal
+      document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if ($("confirmModal").classList.contains("open")) closeConfirmDialog();
+        else if ($("imageModal").classList.contains("open")) closeBackdrop($("imageModal"));
+        else if ($("tradeModal").classList.contains("open")) closeTradeModal();
+      });
+    }
+
+    // ==================== Init ====================
+    checkAndLoadStorage();
+    bindEvents();
+    renderAll();
+  })();
+  </script>
+</body>
+</html>
